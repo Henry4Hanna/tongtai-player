@@ -50,7 +50,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 @keyframes nin{from{opacity:0;transform:translateY(.8em)}to{opacity:1;transform:none}}
 @keyframes pin{from{opacity:1;transform:translateY(1.6em) scale(1.25);color:var(--amber)}to{transform:none}}
 .cur{font-size:clamp(28px,4.6vw,62px);font-weight:900;line-height:1.22;padding:.12em .1em .06em;color:#fff;filter:drop-shadow(0 3px 10px rgba(0,0,0,.85));text-wrap:balance}
-.cur .w{background:linear-gradient(90deg,#FFD34D,#FF9F1C) 0 0/var(--p,0%) 100% no-repeat,linear-gradient(#fff,#fff);-webkit-background-clip:text;background-clip:text;color:transparent;padding:.2em 0 .05em}
+.cur .w{background:linear-gradient(90deg,#FFD34D,#FF9F1C);-webkit-background-clip:text;background-clip:text;color:transparent;padding:.2em 0 .05em}
 .nxt{font-size:clamp(17px,2.4vw,32px);font-weight:700;color:rgba(255,244,226,.72);margin-top:6px;text-shadow:0 2px 10px rgba(0,0,0,.8);text-wrap:balance}
 .note{margin-top:14px;font-size:13px;color:rgba(255,255,255,.55)}
 .ctl{display:flex;align-items:center;gap:12px}
@@ -148,11 +148,18 @@ body.playing .bg{animation:breath 7s ease-in-out infinite alternate}
 .sheet small{display:block;margin:0 2px 12px;color:rgba(255,255,255,.55);font-size:13px;font-weight:600}
 .sheet button{display:block;width:100%;padding:14px;border-radius:14px;font-size:16px;font-weight:800;margin-top:8px;background:rgba(255,255,255,.1)}
 .sheet button.yt{background:#E62117;color:#fff}
+.dw{position:relative;width:150px;height:150px;flex:none;margin:-22px -14px -22px -24px}
+.dw .disc{position:absolute;left:25%;top:25%;width:50%;height:50%}
+.dw .disc::after{inset:30%}
+.dw svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.eq rect{fill:url(#eqg);transform-box:fill-box;transform-origin:center bottom;transform:scaleY(.25);animation:eqb .9s ease-in-out infinite alternate;animation-play-state:paused}
+body.playing .eq rect{animation-play-state:running}
+@keyframes eqb{0%{transform:scaleY(.2)}40%{transform:scaleY(1)}70%{transform:scaleY(.45)}100%{transform:scaleY(.8)}}
 .toast{position:fixed;left:50%;top:calc(20px + env(safe-area-inset-top));transform:translateX(-50%);background:rgba(20,18,24,.92);padding:10px 18px;border-radius:30px;font-weight:700;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:20}
 .toast.show{opacity:1}
 @media (max-width:760px), (orientation:portrait){
   .wrap{padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}
-  .disc{width:64px;height:64px}.disc::after{inset:18px}
+  .dw{width:112px;height:112px;margin:-16px -14px -16px -18px}
   .clock{display:none}
   .hol{font-size:14px;margin-top:8px}.gr{font-size:13px}.fav{width:36px;height:36px;font-size:17px}
   .mid{justify-content:flex-start}.quote{text-align:left;max-width:none}.quote p{font-size:16px}
@@ -166,21 +173,21 @@ body.playing .bg{animation:breath 7s ease-in-out infinite alternate}
 @media (orientation:landscape) and (max-height:500px){
   .hol,.mid .quote,.note,.upn{display:none}
   .wrap{padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:calc(8px + env(safe-area-inset-bottom))}
-  .disc{width:58px;height:58px}.disc::after{inset:16px}
+  .dw{width:96px;height:96px;margin:-14px -8px -14px -14px}
   .st{font-size:24px}.kk{font-size:11px}.gr{font-size:13px}
   .clock b{font-size:30px}.clock span{font-size:12px}
   .lyr{margin-bottom:10px}.sec{margin-bottom:2px}
   .cur{font-size:28px}.nxt{font-size:17px;margin-top:2px}.prv{display:none}
   .b{width:42px;height:42px}.b.play{width:56px;height:56px}.ctl{gap:10px}
 }
-@media (prefers-reduced-motion:reduce){.disc,.disc.on,body.playing .bg{animation:none}.st{animation:none}.quote p.in{animation:none}}
+@media (prefers-reduced-motion:reduce){.eq rect{animation:none}.disc,.disc.on,body.playing .bg{animation:none}.st{animation:none}.quote p.in{animation:none}}
 </style>
 </head>
 <body>
 <div class="bg ph" id="bg"></div><div class="bg off" id="bg2"></div><div class="shade"></div><div class="fall" id="fall"></div>
 <div class="wrap">
   <div class="top">
-    <div class="disc" id="disc"></div>
+    <div class="dw" id="dw"><svg class="eq" id="eq" viewBox="0 0 200 200" aria-hidden="true"></svg><div class="disc" id="disc"></div></div>
     <div class="ttl">
       <div class="kk" id="kk">NHẠC TỔNG TÀI · <span id="kn">BÀI 1 / 20</span><span id="sotd"> · 👑 BÀI HÔM NAY</span></div>
       <div class="trow"><div class="st" id="title">Đang tải…</div><button class="fav" id="fav" aria-label="Thích bài này" title="Thích bài này">🤍</button></div>
@@ -218,6 +225,15 @@ body.playing .bg{animation:breath 7s ease-in-out infinite alternate}
   var BASE = '../app/music/';
   var $ = function (id) { return document.getElementById(id); };
   var au = $('au'), songs = [], idx = 0, shuffle = true, imgs = [], YN = {}, sleepT = 0, sleepAt = 0, line = -2, times = [];
+  // Vòng sóng nhạc quanh đĩa: 40 vạch vàng nhảy khi đang phát
+  (function () {
+    var e = $('eq'), ns = 'http://www.w3.org/2000/svg', h = '<defs><linearGradient id="eqg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FF9F1C"/><stop offset="1" stop-color="#FFD34D"/></linearGradient></defs>';
+    for (var i = 0; i < 40; i++) {
+      var len = 12 + (i * 37 % 7) * 1.8, d = (0.55 + (i * 53 % 9) / 18).toFixed(2), dl = (-(i * 29 % 11) / 10).toFixed(2);
+      h += '<g transform="rotate(' + (i * 9) + ' 100 100)"><rect x="98" y="' + (100 - 53 - len) + '" width="4" height="' + len + '" rx="2" style="animation-duration:' + d + 's;animation-delay:' + dl + 's"/></g>';
+    }
+    e.innerHTML = h;
+  })();
   function fmt(s) { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
   function toast(t) { var e = $('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(function () { e.classList.remove('show'); }, 2200); }
   function nk(s) { s = String(s || '').toLowerCase(); try { s = s.normalize('NFD').replace(/[̀-ͯ]/g, ''); } catch (e) {} return s.replace(/đ/g, 'd').replace(/[^a-z0-9]/g, ''); }
@@ -238,10 +254,13 @@ body.playing .bg{animation:breath 7s ease-in-out infinite alternate}
     $('cd').textContent = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'][d.getDay()] + ', ' + d.getDate() + ' tháng ' + (d.getMonth() + 1);
   }
   clock(); setInterval(clock, 15000);
+  // Chỉ lấy hình phim tổng tài: bỏ hoạt hình, anime, phim lẻ hành động
+  var NOT_TT = /ho[aạ]t\s*h[iì]nh|anime|donghua|cartoon|\b[23]d\b|tu ti[eê]n|huy[eề]n huy[eễ]n/i;
+  function okImg(it) { return (!it.kind || it.kind === 'film' || it.kind === 'ep') && !NOT_TT.test(it.title || ''); }
   function loadPool() {
     try {
       var c = JSON.parse(localStorage.getItem('tt.cache') || '{}'), seen = {}; imgs.forEach(function (it) { seen[it.id] = 1; });
-      Object.keys(c).forEach(function (k) { var v = c[k] && c[k].v; if (Object.prototype.toString.call(v) === '[object Array]') v.forEach(function (it) { if (it && it.id && !seen[it.id] && (it.hero || it.thumb)) { seen[it.id] = 1; imgs.push(it); } }); });
+      Object.keys(c).forEach(function (k) { var v = c[k] && c[k].v; if (Object.prototype.toString.call(v) === '[object Array]') v.forEach(function (it) { if (it && it.id && !seen[it.id] && (it.hero || it.thumb) && okImg(it)) { seen[it.id] = 1; imgs.push(it); } }); });
     } catch (e) {}
   }
   // Ảnh của bài + phim YouTube đi kèm (để bấm giữ mở YouTube)
@@ -258,8 +277,9 @@ body.playing .bg{animation:breath 7s ease-in-out infinite alternate}
   // Tựa đề một dòng: tự thu nhỏ chữ cho vừa
   function fitTitle() {
     var e = $('title'); e.style.fontSize = ''; var fs = parseFloat(getComputedStyle(e).fontSize);
-    while (e.scrollWidth > e.clientWidth + 1 && fs > 18) { fs -= 1; e.style.fontSize = fs + 'px'; }
+    while (e.scrollWidth > e.clientWidth + 1 && fs > 16) { fs -= 1; e.style.fontSize = fs + 'px'; }
   }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitTitle(); });
   window.addEventListener('resize', function () { clearTimeout(fitTitle.t); fitTitle.t = setTimeout(fitTitle, 200); });
   // Ảnh nền: nhiều hình phim tổng tài, 5 giây đổi một hình
   var slides = [], si = 0, shown = null, bgA = true, slideT = 0;
@@ -283,7 +303,7 @@ body.playing .bg{animation:breath 7s ease-in-out infinite alternate}
   }
   function addPool(items) {
     var have = {}; imgs.forEach(function (it) { have[it.id] = 1; }); var n = 0;
-    (items || []).forEach(function (it) { if (it && it.id && !have[it.id] && (it.hero || it.thumb)) { have[it.id] = 1; imgs.push(it); n++; } });
+    (items || []).forEach(function (it) { if (it && it.id && !have[it.id] && (it.hero || it.thumb) && okImg(it)) { have[it.id] = 1; imgs.push(it); n++; } });
     if (n && songs.length && slides.length < 6) buildSlides();
   }
   // Cập nhật hình mỗi 1 tiếng: lấy phim mới từ các kênh tổng tài (channels.json)
@@ -503,7 +523,7 @@ body.playing .bg{animation:breath 7s ease-in-out infinite alternate}
   }
   function shut() { document.body.classList.remove('shopen'); }
   $('shBack').onclick = shut; $('shbg').onclick = shut;
-  lp($('disc'), function () { return idx; });
+  lp($('dw'), function () { return idx; });
   (function () { var w = document.querySelector('.wrap'), t = 0, x = 0, y = 0;
     w.addEventListener('pointerdown', function (e) {
       if (e.target.closest('button,.track,.upn,.lyr,.quote,.trow,.clock')) return; x = e.clientX; y = e.clientY; clearTimeout(t);

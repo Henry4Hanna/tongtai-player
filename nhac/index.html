@@ -58,6 +58,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .cur{font-size:clamp(28px,4.6vw,62px);font-weight:900;line-height:1.22;padding:.12em .1em .06em;color:#fff;filter:drop-shadow(0 3px 10px rgba(0,0,0,.85));text-wrap:balance}
 .cur .w{background:linear-gradient(90deg,#FFD34D,#FF9F1C);-webkit-background-clip:text;background-clip:text;color:transparent;padding:.2em 0 .05em}
 .nxt{font-size:clamp(17px,2.4vw,32px);font-weight:700;color:rgba(255,244,226,.72);margin-top:6px;text-shadow:0 2px 10px rgba(0,0,0,.8);text-wrap:balance}
+.note b{color:#FFD34D;font-weight:800}
 .note{margin-top:14px;font-size:13px;color:rgba(255,255,255,.55)}
 .ctl{display:flex;align-items:center;gap:12px}
 .b{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;flex:none}
@@ -391,9 +392,35 @@ html.tv{zoom:1.3}
     $('cnt').textContent = songs.length + ' bài';
   }
   function paintNote() {
-    var sg = songs[idx]; if (!sg) return; var n = nPlay(idx);
-    $('note').textContent = (n ? '🎧 Bạn đã nghe ' + n + ' lần' : '🎧 Lần đầu nghe bài này') + ((sg.lyrics || []).some(function (l) { return l.at != null; }) ? ' · Lời đã canh giờ theo nhạc' : '');
+    var sg = songs[idx]; if (!sg) return; var n = nPlay(idx), e = $('note');
+    e.textContent = n ? '🎧 Bạn nghe ' + n + ' lần' : '🎧 Lần đầu nghe';
+    if (LS) {
+      var b1 = document.createElement('b'), b2 = document.createElement('b');
+      b1.textContent = fmtN(LS.all); b2.textContent = fmtN(LS.today);
+      e.appendChild(document.createTextNode(' · 👥 ')); e.appendChild(b1); e.appendChild(document.createTextNode(' người nghe · '));
+      e.appendChild(b2); e.appendChild(document.createTextNode(' hôm nay'));
+    }
   }
+  // Đếm người nghe (trên 15 giây): mỗi máy một mã ngẫu nhiên, gửi về máy chủ thống kê của Tổng Tài TV
+  var LS = ls('ls', null), lsSent = false;
+  function fmtN(n) { n = +n || 0; return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function statsUrl() { var u = String((window.APP_CONFIG || {}).STATS_URL || '').trim().replace(/\/+$/, ''); return u ? u + '/nhac' : ''; }
+  function devId() {
+    var d = ls('dev', ''); if (/^[A-Za-z0-9]{16}$/.test(d)) return d;
+    var c = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'; d = '';
+    for (var i = 0; i < 16; i++) d += c.charAt(Math.floor(Math.random() * c.length));
+    lsSet('dev', d); return d;
+  }
+  function gotLS(j) { if (j && j.ok) { LS = { all: j.all, today: j.today }; lsSet('ls', LS); paintNote(); } }
+  function pullLS() { var u = statsUrl(); if (u) fetch(u + '?day=' + today()).then(function (r) { return r.json(); }).then(gotLS).catch(function () {}); }
+  function sendLS() {
+    if (lsSent) return; lsSent = true; var u = statsUrl(); if (!u) return;
+    if (ls('lsDay', '') === today()) return pullLS();
+    fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ d: devId(), day: today() }) })
+      .then(function (r) { return r.json(); }).then(function (j) { if (j && j.ok) lsSet('lsDay', today()); gotLS(j); }).catch(function () { lsSent = false; });
+  }
+  setInterval(function () { if (!document.hidden) pullLS(); }, 5 * 60e3);
   function load(i, play) {
     idx = (i + songs.length) % songs.length; var sg = songs[idx];
     au.src = BASE + sg.file; line = -2; times = lineTimes(sg); outro = 0; counted = false; clearInterval(load.t);
@@ -466,6 +493,7 @@ html.tv{zoom:1.3}
   au.addEventListener('timeupdate', function () {
     var d = au.duration || (songs[idx] || {}).dur || 0; $('tc').textContent = fmt(au.currentTime); $('td').textContent = fmt(d);
     $('fill').style.width = (d ? au.currentTime / d * 100 : 0) + '%'; paintLyr();
+    if (!lsSent && au.currentTime > 15) sendLS();
     if (!counted && au.currentTime > 30) { counted = true; var t = songs[idx].title; plays[t] = (plays[t] || 0) + 1; lsSet('plays', plays); paintNote(); }
     if ('mediaSession' in navigator && navigator.mediaSession.setPositionState && au.duration && Date.now() - (load.ps || 0) > 4000) {
       load.ps = Date.now(); try { navigator.mediaSession.setPositionState({ duration: au.duration, position: Math.min(au.currentTime, au.duration), playbackRate: 1 }); } catch (e) {}
@@ -650,7 +678,7 @@ html.tv{zoom:1.3}
   var cf = document.createElement('script'); cf.src = '../app/js/config.js';
   cf.onload = cf.onerror = function () {
     window.APP_CONFIG = window.APP_CONFIG || {}; window.APP_CONFIG.SEASON = 'off'; window.APP_CONFIG.SEASON_FX = 'off';
-    fetchPool(); document.head.appendChild(ss);
+    fetchPool(); pullLS(); document.head.appendChild(ss);
   };
   document.head.appendChild(cf);
   var ss = document.createElement('script'); ss.src = '../app/js/season.js';

@@ -264,7 +264,16 @@ html.tv{zoom:1.3}
   clock(); setInterval(clock, 15000);
   // Chỉ lấy hình phim tổng tài: bỏ hoạt hình, anime, phim lẻ hành động
   var NOT_TT = /ho[aạ]t\s*h[iì]nh|anime|donghua|cartoon|\b[23]d\b|tu ti[eê]n|huy[eề]n huy[eễ]n/i;
-  function okImg(it) { return (!it.kind || it.kind === 'film' || it.kind === 'ep') && !NOT_TT.test(it.title || ''); }
+  var notDrama = {};   // mã kênh hoạt hình / phim lẻ (từ channels.json)
+  function okImg(it) {
+    return (!it.kind || it.kind === 'film' || it.kind === 'ep') && !it.anime && !it.movie && !/^[23]D$/.test(it.tag || '') &&
+      !(it.chId && notDrama[it.chId]) && !NOT_TT.test(it.title || '');
+  }
+  fetch('../channels.json?t=' + Math.floor(Date.now() / 3600e3)).then(function (r) { return r.json(); }).then(function (d) {
+    (d.channels || []).forEach(function (c) { if (c && c.id && c.type && c.type !== 'drama') notDrama[c.id] = 1; });
+    var n = imgs.length; imgs = imgs.filter(okImg);
+    if (imgs.length !== n && songs.length) buildSlides();
+  }).catch(function () {});
   function loadPool() {
     try {
       var c = JSON.parse(localStorage.getItem('tt.cache') || '{}'), seen = {}; imgs.forEach(function (it) { seen[it.id] = 1; });

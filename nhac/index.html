@@ -116,7 +116,8 @@ body.playing .bg{animation:breath 7s ease-in-out infinite alternate}
 .disc.on{animation:spin 7s linear infinite,glow 2.2s ease-in-out infinite alternate;animation-play-state:running}
 @keyframes glow{from{box-shadow:0 0 0 3px #E8B04B,0 0 18px rgba(232,176,75,.25)}to{box-shadow:0 0 0 3px #FFD34D,0 0 54px rgba(255,200,80,.75)}}
 .trow{display:flex;align-items:center;gap:10px;min-width:0}
-.trow .st{flex:0 1 auto;min-width:0;padding-top:12px;margin-top:-8px;padding-bottom:4px;margin-bottom:-4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-wrap:nowrap}
+.trow .st{flex:0 1 auto;min-width:0;padding-top:12px;margin-top:-8px;padding-bottom:4px;margin-bottom:-4px;line-height:1.18}
+.st .wd{display:inline-block;white-space:nowrap}
 .fav{flex:none;width:42px;height:42px;border-radius:50%;background:rgba(0,0,0,.35);font-size:20px;line-height:1;transition:transform .2s}
 .fav.on{background:rgba(255,77,126,.22);box-shadow:inset 0 0 0 2px #FF4D7E}
 .fav.pop{transform:scale(1.25)}
@@ -296,16 +297,22 @@ html.tv{zoom:1.3}
   // Tên bài: đổi bài thì từng chữ bay vào, sau đó chữ nhảy nhẹ như sóng
   function setTitle(t) {
     var e = $('title'), n = 0; e.innerHTML = ''; e.setAttribute('aria-label', t);
-    [].forEach.call(t, function (c) {
-      var sp = document.createElement('span'); sp.className = 'ch'; sp.textContent = c === ' ' ? '\u00a0' : c;
-      sp.style.setProperty('--d1', (n * 0.05).toFixed(2) + 's'); sp.style.setProperty('--d2', (t.length * 0.05 + 0.6 + n * 0.08).toFixed(2) + 's');
-      e.appendChild(sp); n++;
+    t.split(/\s+/).forEach(function (w, wi) {
+      if (wi) { e.appendChild(document.createTextNode(' ')); n++; }
+      var wd = document.createElement('span'); wd.className = 'wd';
+      [].forEach.call(w, function (c) {
+        var sp = document.createElement('span'); sp.className = 'ch'; sp.textContent = c;
+        sp.style.setProperty('--d1', (n * 0.05).toFixed(2) + 's'); sp.style.setProperty('--d2', (t.length * 0.05 + 0.6 + n * 0.08).toFixed(2) + 's');
+        wd.appendChild(sp); n++;
+      });
+      e.appendChild(wd);
     });
   }
   // Tựa đề một dòng: tự thu nhỏ chữ cho vừa
   function fitTitle() {
     var e = $('title'); e.style.fontSize = ''; var fs = parseFloat(getComputedStyle(e).fontSize);
-    while (e.scrollWidth > e.clientWidth + 1 && fs > 16) { fs -= 1; e.style.fontSize = fs + 'px'; }
+    // Tên dài được xuống 2 hàng; quá 2 hàng mới thu nhỏ chữ
+    while ((e.scrollWidth > e.clientWidth + 1 || e.clientHeight > fs * 1.18 * 2 + 18) && fs > 16) { fs -= 1; e.style.fontSize = fs + 'px'; }
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitTitle(); });
   window.addEventListener('resize', function () { clearTimeout(fitTitle.t); fitTitle.t = setTimeout(fitTitle, 200); });

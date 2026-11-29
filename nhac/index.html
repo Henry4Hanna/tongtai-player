@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0b10">
+<title>Nhạc Tổng Tài · Ryan Nguyen</title>
+<link rel="icon" href="../app/icon.png">
+<link rel="apple-touch-icon" href="../app/icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap">
+<style>
+/* Trang nhạc riêng: dùng nhạc + lời trong ../app/music/list.json, ảnh lấy từ bài (covers/films) hoặc phim đã lưu của Tổng Tài TV trên cùng trình duyệt */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#0d0b10;color:#fff;font-family:'Be Vietnam Pro',system-ui,sans-serif;overflow:hidden}
+#bg{position:fixed;inset:-40px;background-size:cover;background-position:center;filter:blur(38px) brightness(.45) saturate(1.2);transform:scale(1.1);transition:background-image .8s}
+#bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,11,16,.3),rgba(13,11,16,.85))}
+.app{position:relative;height:100%;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px;padding:calc(22px + env(safe-area-inset-top)) max(26px,env(safe-area-inset-right)) calc(22px + env(safe-area-inset-bottom)) max(26px,env(safe-area-inset-left))}
+.main{display:flex;flex-direction:column;min-height:0}
+.brand{display:flex;align-items:center;gap:20px}
+.disc{width:78px;height:78px;border-radius:50%;flex:none;background:repeating-radial-gradient(#111 0 2px,#1f1f1f 2px 4px);box-shadow:0 0 0 2.5px #E8B04B,0 8px 24px rgba(0,0,0,.5);position:relative;animation:spin 6s linear infinite;animation-play-state:paused}
+.disc::after{content:"";position:absolute;inset:24px;border-radius:50%;background:var(--im,none) center/cover,linear-gradient(135deg,#F7DE95,#B07A26)}
+.disc.on{animation-play-state:running}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bt{font-size:clamp(28px,3.2vw,40px);font-weight:800;font-style:italic;letter-spacing:-.5px;line-height:1.05}
+.bt span{color:#E8B04B}
+.bs{margin-top:5px;font-size:13px;letter-spacing:.12em;color:rgba(255,255,255,.6)}
+.bs em{font-style:italic;font-size:19px;letter-spacing:0;color:#E8B04B;font-weight:600}
+.stage{flex:1;display:flex;gap:34px;align-items:center;min-height:0;margin:18px 0}
+.cover{width:min(42vh,360px);aspect-ratio:1;border-radius:22px;background:#221d28 center/cover;flex:none;box-shadow:0 30px 60px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08);position:relative;overflow:hidden}
+.cover.ph{background:linear-gradient(135deg,#3a2a10,#E8B04B 55%,#7a2f45)}
+.cover.ph::after{content:"♪";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:120px;color:rgba(255,255,255,.55)}
+.info{min-width:0;flex:1}
+.k{font-size:13px;font-weight:800;letter-spacing:.2em;color:#E8B04B}
+h1{font-size:clamp(28px,4.2vw,52px);line-height:1.12;font-weight:800;margin:8px 0 6px;text-wrap:balance}
+.sub{color:rgba(255,255,255,.6);font-weight:600}
+.lyr{margin-top:26px;height:150px;overflow:hidden;position:relative;-webkit-mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
+.lines{position:absolute;left:0;right:0;transition:transform .5s ease}
+.ln{font-size:22px;font-weight:700;line-height:1.35;padding:5px 0;color:rgba(255,255,255,.35);transition:color .3s,transform .3s;transform-origin:left}
+.ln.cur{color:#FFE2A0;transform:scale(1.06)}
+.ln.sec{font-size:12px;letter-spacing:.2em;color:#E8B04B;padding-top:12px}
+.sum{margin-top:22px;color:rgba(255,255,255,.72);line-height:1.55;max-width:640px;font-size:16px}
+.bar{display:flex;align-items:center;gap:12px;font-variant-numeric:tabular-nums;font-size:14px;color:rgba(255,255,255,.7)}
+.track{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.18);position:relative;cursor:pointer;touch-action:none}
+.track b{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#E8B04B,#F5D58E)}
+.track b::after{content:"";position:absolute;right:-7px;top:-5px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.ctl{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px}
+.btn{width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;font:inherit}
+.btn svg{width:22px;height:22px;fill:currentColor}
+.btn.on{color:#E8B04B;background:rgba(232,176,75,.16)}
+.btn.play{width:70px;height:70px;background:#E8B04B;color:#1a1206;box-shadow:0 10px 30px rgba(232,176,75,.35)}
+.btn.play svg{width:30px;height:30px}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.side{min-height:0;display:flex;flex-direction:column;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:16px 10px 10px}
+.side h2{font-size:15px;font-weight:800;padding:0 10px 10px;display:flex;justify-content:space-between;color:rgba(255,255,255,.85)}
+.side h2 span{color:rgba(255,255,255,.45);font-weight:600}
+.list{overflow-y:auto;min-height:0;scrollbar-width:thin}
+.it{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:14px;cursor:pointer}
+.it:hover{background:rgba(255,255,255,.06)}
+.it.cur{background:rgba(232,176,75,.14)}
+.it .th{width:46px;height:46px;border-radius:10px;background:#221d28 center/cover;flex:none;position:relative}
+.it .th.ph{background:linear-gradient(135deg,#3a2a10,#E8B04B)}
+.it.cur .th::after{content:"";position:absolute;inset:0;border-radius:10px;background:rgba(0,0,0,.45) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23E8B04B' d='M4 10h3v10H4zm6.5-6h3v16h-3zM17 8h3v12h-3z'/%3E%3C/svg%3E") center/22px no-repeat}
+.it .tt{min-width:0;flex:1}
+.it .tt b{display:block;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it.cur .tt b{color:#FFE2A0}
+.it .tt small{color:rgba(255,255,255,.45);font-size:12px;font-weight:600}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(20,18,24,.92);padding:10px 18px;border-radius:30px;font-weight:700;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
+.toast.show{opacity:1}
+@media (max-width:860px){
+  html,body{height:auto;overflow:auto}
+  .app{display:block;height:auto;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+  .stage{flex-direction:column;align-items:stretch;gap:18px;margin:14px 0}
+  .cover{width:100%;max-width:420px;margin:0 auto}
+  .lyr{height:118px;margin-top:16px}.ln{font-size:18px}
+  .sum{display:none}
+  .disc{width:60px;height:60px}.disc::after{inset:19px}.bs em{font-size:16px}#bc{display:none}
+  .side{margin-top:22px;max-height:none}.list{overflow:visible}
+}
+@media (prefers-reduced-motion:reduce){.lines,.ln,#bg{transition:none}}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div class="app">
+  <div class="main">
+    <div class="brand"><div class="disc" id="disc"></div><div><div class="bt">Nhạc <span>Tổng Tài</span></div><div class="bs"><span id="bc">20 bài hát chuyện tổng tài · </span><em>thiết kế Ryan Nguyen</em></div></div></div>
+    <div class="stage">
+      <div class="cover ph" id="cover"></div>
+      <div class="info">
+        <div class="k" id="kick">BÀI 1 / 20</div>
+        <h1 id="title">Đang tải…</h1>
+        <div class="sub" id="sub">Ryan Nguyen</div>
+        <div class="lyr"><div class="lines" id="lines"></div></div>
+        <div class="sum" id="sum"></div>
+      </div>
+    </div>
+    <div class="bar"><span id="tc">0:00</span><div class="track" id="track"><b id="fill" style="width:0"></b></div><span id="td">0:00</span></div>
+    <div class="ctl">
+      <button class="btn" id="shuf" title="Trộn bài" aria-label="Trộn bài"><svg viewBox="0 0 24 24"><path d="M17 3l4 4-4 4V8h-2.6l-2.7 3.4-1.3-1.6L13.4 6H17zM3 6h4.6l9.8 12H17v-3l4 4-4 4v-3h-2.6L4.6 8H3zm0 10h3.6l2.2-2.7 1.3 1.6L7.6 18H3z"/></svg></button>
+      <button class="btn" id="prev" title="Bài trước" aria-label="Bài trước"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zm3 7 10-7v14z"/></svg></button>
+      <button class="btn play" id="play" title="Phát" aria-label="Phát"><svg viewBox="0 0 24 24" id="pi"><path d="M7 4v16l13-8z"/></svg></button>
+      <button class="btn" id="next" title="Bài sau" aria-label="Bài sau"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM5 5l10 7-10 7z"/></svg></button>
+      <button class="btn" id="sleep" title="Hẹn giờ tắt" aria-label="Hẹn giờ tắt"><svg viewBox="0 0 24 24"><path d="M12.4 3A9 9 0 1 0 21 13.6 7 7 0 0 1 12.4 3z"/></svg></button>
+    </div>
+  </div>
+  <div class="side">
+    <h2>Danh sách bài <span id="cnt"></span></h2>
+    <div class="list" id="list"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<audio id="au" preload="metadata"></audio>
+<script>
+(function () {
+  var BASE = '../app/music/';
+  var $ = function (id) { return document.getElementById(id); };
+  var au = $('au'), songs = [], idx = 0, shuffle = false, imgs = [], sleepT = 0, sleepAt = 0, curLine = -1, times = [];
+  function fmt(s) { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+  function toast(t) { var e = $('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(function () { e.classList.remove('show'); }, 2200); }
+  function nk(s) { s = String(s || '').toLowerCase(); try { s = s.normalize('NFD').replace(/[̀-ͯ]/g, ''); } catch (e) {} return s.replace(/đ/g, 'd').replace(/[^a-z0-9]/g, ''); }
+  function dayNo() { return Math.floor(Date.now() / 864e5); }
+  // ảnh phim Tổng Tài TV đã lưu trên trình duyệt này (cùng trang github.io)
+  function loadPool() {
+    try {
+      var c = JSON.parse(localStorage.getItem('tt.cache') || '{}'), seen = {};
+      Object.keys(c).forEach(function (k) { var v = c[k] && c[k].v; if (Object.prototype.toString.call(v) === '[object Array]') v.forEach(function (it) { if (it && it.id && !seen[it.id] && (it.hero || it.thumb)) { seen[it.id] = 1; imgs.push(it); } }); });
+    } catch (e) {}
+  }
+  function songImg(i) {
+    var sg = songs[i]; if (!sg) return '';
+    if ((sg.covers || []).length) return BASE + sg.covers[dayNo() % sg.covers.length];
+    if ((sg.films || []).length) return 'https://i.ytimg.com/vi/' + sg.films[dayNo() % sg.films.length] + '/hqdefault.jpg';
+    if (!imgs.length) return '';
+    var keys = (sg.keys || []).map(nk).filter(Boolean), hit = imgs.filter(function (it) { var t = nk(it.title); return keys.some(function (k) { return t.indexOf(k) >= 0; }); });
+    var src = hit.length ? hit[(dayNo() + i) % hit.length] : imgs[(dayNo() * 7 + i * 13) % imgs.length];
+    return src.hero || src.thumb || '';
+  }
+  function setImg(el, url) { if (url) { el.style.backgroundImage = 'url("' + url + '")'; el.classList.remove('ph'); } else { el.style.backgroundImage = ''; el.classList.add('ph'); } }
+  function lineTimes(sg) {
+    var L = sg.lyrics || [], d = sg.dur || 0, out = [];
+    L.forEach(function (l, i) { out.push(l.at != null ? l.at : d ? (i + 1) * d / (L.length + 1) : i * 4); });
+    return out;
+  }
+  function renderList() {
+    var h = '';
+    songs.forEach(function (s, i) { h += '<div class="it" data-i="' + i + '" tabindex="0"><div class="th"></div><div class="tt"><b></b><small>' + fmt(s.dur) + '</small></div></div>'; });
+    $('list').innerHTML = h;
+    [].forEach.call($('list').children, function (e, i) {
+      e.querySelector('b').textContent = songs[i].title;
+      setImg(e.querySelector('.th'), songImg(i));
+      e.onclick = function () { load(i, true); };
+      e.onkeydown = function (ev) { if (ev.key === 'Enter') load(i, true); };
+    });
+    $('cnt').textContent = songs.length + ' bài'; $('bc').textContent = songs.length + ' bài hát chuyện tổng tài · ';
+  }
+  function load(i, play) {
+    idx = (i + songs.length) % songs.length; var sg = songs[idx];
+    au.src = BASE + sg.file; curLine = -1; times = lineTimes(sg);
+    $('title').textContent = sg.title; $('kick').textContent = 'BÀI ' + (idx + 1) + ' / ' + songs.length;
+    $('sum').textContent = sg.sum || '';
+    var im = songImg(idx); setImg($('cover'), im); $('disc').style.setProperty('--im', im ? 'url("' + im + '")' : 'none'); $('bg').style.backgroundImage = im ? 'url("' + im + '")' : '';
+    var h = ''; (sg.lyrics || []).forEach(function (l) { if (l.s) h += '<div class="ln sec">' + l.s.replace(/</g, '&lt;') + '</div>'; h += '<div class="ln"></div>'; });
+    $('lines').innerHTML = h || '<div class="ln">♪</div>';
+    var ls = $('lines').querySelectorAll('.ln:not(.sec)'); (sg.lyrics || []).forEach(function (l, k) { if (ls[k]) ls[k].textContent = l.t; });
+    $('lines').style.transform = 'translateY(40px)';
+    [].forEach.call($('list').children, function (e, k) { e.classList.toggle('cur', k === idx); });
+    var cur = $('list').children[idx]; if (cur && cur.scrollIntoView && window.innerWidth > 860) cur.scrollIntoView({ block: 'nearest' });
+    document.title = sg.title + ' · Nhạc Tổng Tài';
+    try { localStorage.setItem('nhac.last', String(idx)); } catch (e) {}
+    if ('mediaSession' in navigator) try { navigator.mediaSession.metadata = new MediaMetadata({ title: sg.title, artist: 'Nhạc Tổng Tài · Ryan Nguyen', artwork: im ? [{ src: im, sizes: '480x360' }] : [] }); } catch (e) {}
+    if (play) au.play().catch(function () {});
+  }
+  function paintLyr() {
+    var t = au.currentTime, k = -1; for (var j = 0; j < times.length; j++) if (times[j] <= t + 0.25) k = j;
+    if (k === curLine) return; curLine = k;
+    var ls = $('lines').querySelectorAll('.ln:not(.sec)');
+    [].forEach.call(ls, function (e, j) { e.classList.toggle('cur', j === k); });
+    var e = ls[Math.max(0, k)]; if (e) $('lines').style.transform = 'translateY(' + (k < 0 ? 40 : 52 - e.offsetTop) + 'px)';
+  }
+  function nextIdx(d) { if (shuffle && songs.length > 1) { var r; do { r = Math.floor(Math.random() * songs.length); } while (r === idx); return r; } return idx + d; }
+  au.addEventListener('timeupdate', function () {
+    var d = au.duration || songs[idx].dur || 0; $('tc').textContent = fmt(au.currentTime); $('td').textContent = fmt(d);
+    $('fill').style.width = (d ? au.currentTime / d * 100 : 0) + '%'; paintLyr();
+  });
+  au.addEventListener('ended', function () { load(nextIdx(1), true); });
+  au.addEventListener('play', function () { $('disc').classList.add('on'); $('pi').innerHTML = '<path d="M6 4h4v16H6zm8 0h4v16h-4z"/>'; });
+  au.addEventListener('pause', function () { $('disc').classList.remove('on'); $('pi').innerHTML = '<path d="M7 4v16l13-8z"/>'; });
+  $('play').onclick = function () { if (au.paused) au.play().catch(function () {}); else au.pause(); };
+  $('next').onclick = function () { load(nextIdx(1), !au.paused || true); };
+  $('prev').onclick = function () { if (au.currentTime > 4) au.currentTime = 0; else load(idx - 1, true); };
+  $('shuf').onclick = function () { shuffle = !shuffle; this.classList.toggle('on', shuffle); toast(shuffle ? 'Trộn bài: Bật' : 'Trộn bài: Tắt'); };
+  $('sleep').onclick = function () {
+    var opts = [0, 15, 30, 60], cur = sleepAt ? Math.round((sleepAt - Date.now()) / 60e3) : 0, n = opts[(opts.indexOf(cur) + 1) % opts.length] || (cur ? 0 : 15);
+    clearTimeout(sleepT); sleepAt = 0; this.classList.toggle('on', !!n);
+    if (n) { sleepAt = Date.now() + n * 60e3; sleepT = setTimeout(function () { au.pause(); sleepAt = 0; $('sleep').classList.remove('on'); toast('Đã tắt nhạc theo hẹn giờ'); }, n * 60e3); toast('Tắt nhạc sau ' + n + ' phút'); }
+    else toast('Đã bỏ hẹn giờ');
+  };
+  function seekAt(x) { var r = $('track').getBoundingClientRect(), f = Math.min(1, Math.max(0, (x - r.left) / r.width)); au.currentTime = f * (au.duration || songs[idx].dur || 0); }
+  var drag = false;
+  $('track').addEventListener('pointerdown', function (e) { drag = true; seekAt(e.clientX); this.setPointerCapture(e.pointerId); });
+  $('track').addEventListener('pointermove', function (e) { if (drag) seekAt(e.clientX); });
+  $('track').addEventListener('pointerup', function () { drag = false; });
+  document.addEventListener('keydown', function (e) {
+    if (e.target.closest && e.target.closest('.it')) return;
+    if (e.key === ' ' || e.key === 'MediaPlayPause') { e.preventDefault(); $('play').onclick(); }
+    else if (e.key === 'ArrowRight') au.currentTime += 10; else if (e.key === 'ArrowLeft') au.currentTime -= 10;
+    else if (e.key === 'MediaTrackNext') $('next').onclick(); else if (e.key === 'MediaTrackPrevious') $('prev').onclick();
+  });
+  if ('mediaSession' in navigator) try {
+    navigator.mediaSession.setActionHandler('nexttrack', function () { $('next').onclick(); });
+    navigator.mediaSession.setActionHandler('previoustrack', function () { load(idx - 1, true); });
+  } catch (e) {}
+  loadPool();
+  fetch(BASE + 'list.json?t=' + Math.floor(Date.now() / 600e3)).then(function (r) { return r.json(); }).then(function (d) {
+    songs = (d.songs || d || []).filter(function (s) { return s && s.file; });
+    if (!songs.length) { $('title').textContent = 'Chưa có bài hát'; return; }
+    renderList();
+    var last = 0; try { last = +localStorage.getItem('nhac.last') || 0; } catch (e) {}
+    load(last < songs.length ? last : 0, false);
+  }).catch(function () { $('title').textContent = 'Không tải được danh sách bài hát'; });
+})();
+</script>
+</body>
+</html>

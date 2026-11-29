@@ -267,3 +267,7 @@ html.mobile[style*="--acc"] .mtitle { color: var(--acc); }
 .mbar .mright { justify-content: flex-end; }
 .mbar .mtitle { flex: 0 1 auto; max-width: 34%; }
 .mbar .mleft .mwho { margin-left: 4px; }
+/* 2.50.2: nút Hoạt hình: chỉ hiện Đề xuất + Top 10 hoạt hình (ẩn hàng phim tổng tài) */
+.homev .row-arec, .homev .row-atop { display: none; }
+.mobile .homev.showanime .row-arec, .mobile .homev.showanime .row-atop { display: block; order: 4; }
+.mobile .homev.showanime .rowwrap:not(.row-arec):not(.row-atop):not(.row-anime):not(.hero) { display: none !important; }

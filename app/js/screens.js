@@ -539,6 +539,23 @@
       rows.movie.cards(unseen(list).slice(0, 16), function (it) { return UI.card(it, cardOpts({})); });
     }).catch(function (e) { fail(rows.movie, e); });
 
+    // 2.50.2: điện thoại, nút "Hoạt hình": Đề xuất + Top 10 chỉ có phim hoạt hình
+    var arec = UI.row('Đề xuất cho ' + Store.profileName(), 'Phim hoạt hình hợp với bạn'), atop = UI.row('Top 10 hoạt hình trong tuần', 'Xem nhiều nhất trong 7 ngày');
+    arec.wrap.classList.add('row-arec'); atop.wrap.classList.add('row-hot', 'row-top10', 'row-atop');
+    rows.anime.wrap.parentNode.insertBefore(arec.wrap, rows.anime.wrap); rows.anime.wrap.parentNode.insertBefore(atop.wrap, rows.anime.wrap);   // ngay trên hàng Hoạt hình
+    Api.animeAll().then(function (list) {
+      if (!list.length) { arec.hide(); atop.hide(); return; }
+      var now = Date.now(), wk = list.filter(function (x) { return now - new Date(x.pub || 0).getTime() < 7 * 864e5; });
+      if (wk.length < 10) wk = list.filter(function (x) { return now - new Date(x.pub || 0).getTime() < 30 * 864e5; });
+      if (wk.length < 10) wk = list.slice();
+      var top = wk.sort(function (a, b) { return (b.views || 0) - (a.views || 0); }).slice(0, 10);
+      atop.cards(top, function (it, i) { return UI.card(it, cardOpts({ rank: i + 1 })); });
+      var ids = {}; top.forEach(function (x) { ids[x.id] = 1; });
+      var rest = unseen(list).filter(function (x) { return !ids[x.id]; });
+      for (var i = rest.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = rest[i]; rest[i] = rest[j]; rest[j] = t; }
+      arec.cards(rest.slice(0, 14), function (it) { return UI.card(it, cardOpts({})); });
+    }).catch(function () { arec.hide(); atop.hide(); });
+
     if (on.anime) Api.animeAll().then(function (list) {
       if (!list.length) {
         var miss = Api.missingChannels().filter(function (m) { return m.anime; });

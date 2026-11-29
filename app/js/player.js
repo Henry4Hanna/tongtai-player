@@ -550,6 +550,48 @@
     }
   }
 
+  // 2.50.2: phim chủ video chặn nhúng: hỏi mở bằng app YouTube hay sang tập sau
+  var yterr = null;
+  function ytErrShow(it) {
+    clearTimeout(errT);
+    var hasNext = q && q.index < q.items.length - 1;
+    yterr = { id: it.id, idx: 0, next: hasNext };
+    var m = $('pl-msg'); m.innerHTML = '';
+    m.classList.add('yterr'); m.classList.remove('hidden');
+    var t = d.createElement('div'); t.className = 'ytt'; t.textContent = 'Phim này chủ video không cho phát ngoài YouTube'; m.appendChild(t);
+    var s2 = d.createElement('div'); s2.className = 'yts'; s2.textContent = 'Mở bằng app YouTube để xem, hoặc ' + (hasNext ? 'sang tập sau' : 'quay lại') + ' (tự ' + (hasNext ? 'sang tập sau' : 'quay lại') + ' sau 15 giây)'; m.appendChild(s2);
+    var bx = d.createElement('div'); bx.className = 'ytb';
+    [['open', '▶ Mở bằng app YouTube'], ['next', hasNext ? '⏭ Tập sau' : '✕ Quay lại']].forEach(function (b, i) {
+      var e = d.createElement('div'); e.textContent = b[1]; e.setAttribute('data-k', b[0]);
+      e.onclick = function (ev) { ev.stopPropagation(); ytErrAct(b[0]); };
+      bx.appendChild(e);
+    });
+    m.appendChild(bx); paintYtErr();
+    errT = setTimeout(function () { ytErrAct('next'); }, 15000);
+  }
+  function paintYtErr() { if (!yterr) return; [].forEach.call($('pl-msg').querySelectorAll('.ytb div'), function (e, i) { e.classList.toggle('ok', i === yterr.idx); }); }
+  function ytErrClear() { clearTimeout(errT); yterr = null; var m = $('pl-msg'); m.classList.remove('yterr'); msg(''); }
+  function ytErrAct(a) {
+    if (!yterr) return;
+    var id = yterr.id, hasNext = yterr.next;
+    ytErrClear();
+    if (a === 'open') { openYouTube(id); close(); return; }
+    if (hasNext && isOpen) play(q.index + 1); else close();
+  }
+  function openYouTube(id) {
+    var url = 'https://www.youtube.com/watch?v=' + id;
+    try {
+      if (w.tizen && w.tizen.application) {   // TV Samsung: mở app YouTube đúng phim
+        w.tizen.application.launchAppControl(
+          new w.tizen.ApplicationControl('http://tizen.org/appcontrol/operation/view', null, null, null, [new w.tizen.ApplicationControlData('PAYLOAD', ['#play=' + id])]),
+          '111299001912', null, function () { w.UI.toast('TV không mở được app YouTube. Mở app YouTube và tìm tên phim nhé'); });
+        return;
+      }
+    } catch (x) { w.UI.toast('TV không mở được app YouTube. Mở app YouTube và tìm tên phim nhé'); return; }
+    if (w.AndroidApp && w.AndroidApp.openUrl) { try { w.AndroidApp.openUrl(url); return; } catch (x2) { /* bỏ qua */ } }
+    var ok = null; try { ok = w.open(url, '_blank'); } catch (x3) { /* bỏ qua */ }
+    if (!ok) w.location.href = url;   // iPhone: link youtube.com tự mở app YouTube
+  }
   function onError(e) {
     if (!isOpen || !q) return;
     var it = cur(), c = e.data;
@@ -567,6 +609,7 @@
       errT = setTimeout(close, 8000);
       return;
     }
+    if (c === 101 || c === 150) { ytErrShow(it); return; }   // 2.50.2: nút "Mở bằng app YouTube"
     var txt = c === 101 || c === 150 ? 'Chủ video không cho phát ngoài YouTube nên app đã ẩn phim này.' :
       c === 153 ? 'YouTube từ chối nhúng video này (lỗi 153).' :
       c === 100 ? 'Video đã bị xóa hoặc chuyển sang riêng tư nên app đã ẩn phim này.' :
@@ -1097,6 +1140,7 @@
     setMini(false);
   }
   function close() {
+    if (yterr) { yterr = null; var ym = $('pl-msg'); if (ym) ym.classList.remove('yterr'); }
     if (!isOpen) return;
     if (mini) setMini(false);
     flushWatch(); watchAt = 0; tmpCC = null; if (audOn) audioOnly(false); if (strip) { strip = null; paintStrip(); }
@@ -1335,6 +1379,12 @@
     if (sleepHold) {   // đã dừng vì hẹn giờ: OK = xem tiếp, Back = thoát
       if (k === 13 || k === 415 || k === 10252) { sleepHold = false; msg(''); volBack(); try { yt.playVideo(); } catch (x) { /* bỏ qua */ } w.UI.toast('Xem tiếp. Hẹn giờ đã tắt'); }
       else if (k === 10009 || k === 27 || k === 8 || k === 413) { sleepHold = false; close(); }
+      return true;
+    }
+    if (yterr) {   // 2.50.2: phim bị chặn nhúng: ◀ ▶ chọn nút, OK bấm, Back thoát
+      if (k === 37 || k === 39) { yterr.idx = k === 39 ? 1 : 0; paintYtErr(); }
+      else if (k === 13) ytErrAct(yterr.idx === 0 ? 'open' : 'next');
+      else if (k === 10009 || k === 27 || k === 8 || k === 413) { ytErrClear(); close(); }
       return true;
     }
     if (strip) return stripKey(k);

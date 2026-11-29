@@ -341,10 +341,12 @@
     bootOn = true;
     var C = w.APP_CONFIG, msgE = d.getElementById('bootmsg'), fill = d.getElementById('bootfill'), hint = d.getElementById('boothint');
     var bv = d.getElementById('bootver'); if (bv && C.VERSION) bv.textContent = 'phiên bản ' + C.VERSION + ' · Ryan Nguyen';   // số phiên bản luôn đúng theo config
-    var need = (C.CHANNELS || []).length + (C.SHOW_ANIME !== false ? (C.ANIME_CHANNELS || []).length : 0) + (C.SHOW_MOVIE !== false ? (C.MOVIE_CHANNELS || []).length : 0);
+    function needN() { return (C.CHANNELS || []).length + (C.SHOW_ANIME !== false ? (C.ANIME_CHANNELS || []).length : 0) + (C.SHOW_MOVIE !== false ? (C.MOVIE_CHANNELS || []).length : 0); }   // 2.50.3: đếm lại mỗi lần (danh sách kênh mới về từ channels.json)
+    var need = needN();
     var t0 = Date.now();
     function paint(n) {
       if (!bootOn) return;
+      need = needN();
       if (!w.Api.hasKey()) { msgE.textContent = 'Chế độ demo (chưa có YouTube API key)'; fill.style.width = '100%'; return; }
       if (w.navigator.onLine === false) { msgE.textContent = 'Mất mạng: đang mở danh sách phim đã lưu…'; }
       else if (!n) msgE.textContent = 'Đang tìm kênh theo dõi…';

@@ -447,7 +447,7 @@
     else if (host) url = host + (host.slice(-1) === '/' ? '' : '/') + 'channels.json';
     else if (/^https?:/.test(w.location.protocol) && !w.AndroidApp) url = '../channels.json';   // bản trình duyệt trên GitHub Pages
     if (!url) { sharedP = Promise.resolve(saved ? saved.map : {}); return sharedP; }
-    if (saved && Date.now() - saved.t < 3 * 3600e3) { sharedP = Promise.resolve(saved.map); return sharedP; }
+    if (saved && Date.now() - saved.t < 10 * 60e3) { sharedP = Promise.resolve(saved.map); return sharedP; }   // 2.50.3: 10 phút (trước 3 giờ) để kênh mới thêm hiện ngay
     sharedP = new Promise(function (resolve) {
       var x = new XMLHttpRequest();
       x.open('GET', url + (url.indexOf('?') < 0 ? '?' : '&') + 't=' + Math.floor(Date.now() / 3600e3));

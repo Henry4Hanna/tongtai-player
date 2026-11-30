@@ -138,6 +138,7 @@ body.playing .bg{animation:breath 7s ease-in-out infinite alternate}
 .chip.on{background:#E8B04B;color:#1a1206}
 .chip.sw{width:100%;text-align:left;background:rgba(255,77,126,.12)}
 .chip.sw.on{background:#FF4D7E;color:#fff}
+.it .lc{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:9px;background:rgba(255,211,77,.18);color:#FFD34D;font-weight:800;font-size:12px}
 .it .bd{font-size:11px;font-weight:800;color:#FFD34D;margin-left:6px}
 .it .hrt{flex:none;font-size:16px}
 .empty{padding:24px 8px;color:rgba(255,255,255,.55);text-align:center;font-size:15px}
@@ -421,7 +422,7 @@ input{-webkit-user-select:text;user-select:text}
   function renderList() {
     var box = $('list'), ids = songs.map(function (s, i) { return i; }), sd = sotdIdx(); box.innerHTML = '';
     if (tab === 'fav') ids = ids.filter(isFav);
-    if (tab === 'top') ids = ids.filter(function (i) { return nPlay(i) > 0; }).sort(function (a, b) { return nPlay(b) - nPlay(a); });
+    if (tab === 'top') ids = ids.filter(function (i) { return nListen(i) > 0 || nPlay(i) > 0; }).sort(function (a, b) { return (nListen(b) - nListen(a)) || (nPlay(b) - nPlay(a)); });
     [].forEach.call(document.querySelectorAll('[data-tab]'), function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === tab); });
     $('favOnly').style.display = tab === 'fav' ? '' : 'none';
     $('favOnly').classList.toggle('on', favOnly); $('favOnly').textContent = '❤️ Chỉ nghe bài thích: ' + (favOnly ? 'Bật' : 'Tắt');
@@ -430,7 +431,7 @@ input{-webkit-user-select:text;user-select:text}
       var s = songs[i], e = document.createElement('div'); e.className = 'it' + (i === idx ? ' cur2' : ''); e.tabIndex = 0; e.setAttribute('data-k', i);
       e.innerHTML = '<div class="th"></div><div style="min-width:0;flex:1"><b></b><small></small></div>' + (isFav(i) ? '<span class="hrt">❤️</span>' : '');
       e.querySelector('b').textContent = (tab === 'top' ? (r + 1) + '. ' : '') + s.title;
-      e.querySelector('small').innerHTML = fmt(s.dur) + (nPlay(i) ? ' · 🎧 ' + nPlay(i) + ' lần' : '') + (i === sd ? '<span class="bd">👑 BÀI HÔM NAY</span>' : '');
+      e.querySelector('small').innerHTML = fmt(s.dur) + (nListen(i) ? '<span class="lc">👥 ' + fmtN(nListen(i)) + ' người nghe</span>' : '') + (nPlay(i) ? ' · 🎧 ' + nPlay(i) + ' lần' : '') + (i === sd ? '<span class="bd">👑 BÀI HÔM NAY</span>' : '');
       var im = songImg(i); if (im) e.querySelector('.th').style.backgroundImage = 'url("' + im + '")';
       e.onclick = function () { load(i, true); close(); };
       e.onkeydown = function (ev) { if (ev.key === 'Enter') e.onclick(); };
@@ -462,13 +463,26 @@ input{-webkit-user-select:text;user-select:text}
   }
   function gotLS(j) { if (j && j.ok) { LS = { all: j.all, today: j.today }; lsSet('ls', LS); paintNote(); } }
   function pullLS() { var u = statsUrl(); if (u) fetch(u + '?day=' + today()).then(function (r) { return r.json(); }).then(gotLS).catch(function () {}); }
+  // Gửi khi nghe trên 15 giây: tính người nghe hôm nay + người nghe của từng bài (mỗi máy 1 lần mỗi bài)
   function sendLS() {
-    if (lsSent) return; lsSent = true; var u = statsUrl(); if (!u) return;
-    if (ls('lsDay', '') === today()) return pullLS();
-    fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ d: devId(), day: today() }) })
-      .then(function (r) { return r.json(); }).then(function (j) { if (j && j.ok) lsSet('lsDay', today()); gotLS(j); }).catch(function () { lsSent = false; });
+    if (lsSent) return; lsSent = true; var u = statsUrl(), sg = songs[idx]; if (!u || !sg) return;
+    var s = slug(sg), ss = ls('ss', {});
+    if (ls('lsDay', '') === today() && ss[s]) return pullLS();
+    fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ d: devId(), day: today(), s: s }) })
+      .then(function (r) { return r.json(); }).then(function (j) {
+        if (j && j.ok) { lsSet('lsDay', today()); ss[s] = 1; lsSet('ss', ss); }
+        gotLS(j); pullSongs();
+      }).catch(function () { lsSent = false; });
   }
-  setInterval(function () { if (!document.hidden) pullLS(); }, 5 * 60e3);
+  var SONGN = ls('songn', {});   // số người nghe của từng bài
+  function pullSongs() {
+    var u = statsUrl(); if (!u) return;
+    fetch(u + '/songs').then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.ok && j.songs) { SONGN = j.songs; lsSet('songn', SONGN); if ($('pList').classList.contains('open')) renderList(); }
+    }).catch(function () {});
+  }
+  function nListen(i) { return (songs[i] && SONGN[slug(songs[i])]) || 0; }
+  setInterval(function () { if (!document.hidden) { pullLS(); pullSongs(); } }, 5 * 60e3);
   function load(i, play) {
     idx = (i + songs.length) % songs.length; var sg = songs[idx];
     au.src = BASE + sg.file; line = -2; times = lineTimes(sg); outro = 0; counted = false; clearInterval(load.t);
@@ -591,7 +605,7 @@ input{-webkit-user-select:text;user-select:text}
   $('dim').onclick = unDim;
   function open(id) { close(); $(id).classList.add('open'); }
   function close() { [].forEach.call(document.querySelectorAll('.pan'), function (p) { p.classList.remove('open'); }); }
-  $('lst').onclick = function () { renderList(); open('pList'); var c = $('list').querySelector('.cur2'); if (c) { c.scrollIntoView({ block: 'center' }); if (TV) c.focus(); } };
+  $('lst').onclick = function () { pullSongs(); renderList(); open('pList'); var c = $('list').querySelector('.cur2'); if (c) { c.scrollIntoView({ block: 'center' }); if (TV) c.focus(); } };
   [].forEach.call(document.querySelectorAll('[data-tab]'), function (b) { b.onclick = function () { tab = b.getAttribute('data-tab'); renderList(); $('list').scrollTop = 0; }; });
   $('favOnly').onclick = function () {
     if (!favOnly && favs.length < 2) return toast('Cần ít nhất 2 bài thích');
@@ -830,7 +844,7 @@ input{-webkit-user-select:text;user-select:text}
   var cf = document.createElement('script'); cf.src = '../app/js/config.js';
   cf.onload = cf.onerror = function () {
     window.APP_CONFIG = window.APP_CONFIG || {}; window.APP_CONFIG.SEASON = 'off'; window.APP_CONFIG.SEASON_FX = 'off';
-    fetchPool(); pullLS(); loadCm(); document.head.appendChild(ss);
+    fetchPool(); pullLS(); pullSongs(); loadCm(); document.head.appendChild(ss);
   };
   document.head.appendChild(cf);
   var ss = document.createElement('script'); ss.src = '../app/js/season.js';

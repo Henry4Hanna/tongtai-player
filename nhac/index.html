@@ -178,6 +178,8 @@ input{-webkit-user-select:text;user-select:text}
 .rx button{position:relative;width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-size:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;transition:transform .15s}
 .rx button:active{transform:scale(1.2)}
 .rx button small{font-size:10px;font-weight:800;color:#FFD34D;margin-top:3px;min-height:10px}
+.fav{display:none!important}
+.rx button.on{background:rgba(255,77,126,.3);box-shadow:0 0 0 2px #FF4D7E}
 .pop{position:fixed;z-index:7;font-size:26px;pointer-events:none;animation:popup 1.1s ease-out forwards}
 @keyframes popup{from{opacity:1;transform:translate(0,0) scale(.8)}to{opacity:0;transform:translate(var(--x),-120px) scale(1.4)}}
 .flyl{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
@@ -205,7 +207,7 @@ input{-webkit-user-select:text;user-select:text}
 .cform small{color:rgba(255,255,255,.45);font-size:11px}
 .tv .cform{display:none}
 @media (max-width:760px),(orientation:portrait){.rx{top:33vh;right:10px;gap:6px}.rx button{width:44px;height:44px;font-size:19px}}
-@media (orientation:landscape) and (max-height:500px){.rx,.flyl{display:none}}
+@media (orientation:landscape) and (max-height:500px){.flyl{display:none}.rx{top:20%;right:8px;gap:6px}.rx button{width:40px;height:40px;font-size:17px}.rx button small{font-size:9px;margin-top:1px}}
 .toast{position:fixed;left:50%;top:calc(20px + env(safe-area-inset-top));transform:translateX(-50%);background:rgba(20,18,24,.92);padding:10px 18px;border-radius:30px;font-weight:700;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:20}
 .toast.show{opacity:1}
 @media (max-width:760px), (orientation:portrait){
@@ -262,7 +264,7 @@ input{-webkit-user-select:text;user-select:text}
   <div class="hol" id="hol"></div>
 </div>
 <div class="flyl" id="flyl"></div>
-<div class="rx" id="rx"><button id="rxHeart" data-k="heart" aria-label="Thả tim">❤️<small></small></button><button id="rxCry" data-k="cry" aria-label="Xúc động">😭<small></small></button><button id="rxFire" data-k="fire" aria-label="Hay quá">🔥<small></small></button><button id="cmtB" aria-label="Bình luận">💬<small></small></button></div>
+<div class="rx" id="rx"><button id="rxHeart" data-k="heart" aria-label="Thích bài này">❤️<small></small></button><button id="rxCry" data-k="cry" aria-label="Xúc động">😭<small></small></button><button id="rxFire" data-k="fire" aria-label="Hay quá">🔥<small></small></button><button id="cmtB" aria-label="Bình luận">💬<small></small></button></div>
 <div class="pan" id="pCmt"><h2><span>💬 Bình luận · <span id="cN">0</span></span><button data-x aria-label="Đóng">✕</button></h2>
   <div class="csub"><span id="cSong"></span><button class="chip" id="flyT">Bình luận bay: Bật</button></div>
   <div class="list" id="cList"></div>
@@ -423,7 +425,7 @@ input{-webkit-user-select:text;user-select:text}
     [].forEach.call(document.querySelectorAll('[data-tab]'), function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === tab); });
     $('favOnly').style.display = tab === 'fav' ? '' : 'none';
     $('favOnly').classList.toggle('on', favOnly); $('favOnly').textContent = '❤️ Chỉ nghe bài thích: ' + (favOnly ? 'Bật' : 'Tắt');
-    if (!ids.length) box.innerHTML = '<div class="empty">' + (tab === 'fav' ? 'Chưa có bài thích. Bấm 🤍 cạnh tên bài để thêm.' : 'Chưa nghe bài nào.') + '</div>';
+    if (!ids.length) box.innerHTML = '<div class="empty">' + (tab === 'fav' ? 'Chưa có bài thích. Bấm ❤️ bên phải màn hình để thêm.' : 'Chưa nghe bài nào.') + '</div>';
     ids.forEach(function (i, r) {
       var s = songs[i], e = document.createElement('div'); e.className = 'it' + (i === idx ? ' cur2' : ''); e.tabIndex = 0; e.setAttribute('data-k', i);
       e.innerHTML = '<div class="th"></div><div style="min-width:0;flex:1"><b></b><small></small></div>' + (isFav(i) ? '<span class="hrt">❤️</span>' : '');
@@ -475,7 +477,7 @@ input{-webkit-user-select:text;user-select:text}
     var sm = (sg.sum || '').replace(/^Bài hát "[^"]*" (là )?/, ''); sm = sm ? sm.charAt(0).toUpperCase() + sm.slice(1) : ''; $('sum').textContent = sm || 'Chưa có tóm tắt.'; $('its').textContent = sm; load.sm = sm;
     $('yn').textContent = YN[sg.title] || '—'; $('iT').textContent = sg.title;
     paintNote(); $('kk').classList.toggle('sotd', idx === sotdIdx()); if (window.APP_CONFIG) loadCm();
-    $('fav').textContent = isFav(idx) ? '❤️' : '🤍'; $('fav').classList.toggle('on', isFav(idx));
+    $('fav').textContent = isFav(idx) ? '❤️' : '🤍'; $('fav').classList.toggle('on', isFav(idx)); $('rxHeart').classList.toggle('on', isFav(idx));
     var im = songImg(idx); buildSlides();
     $('disc').style.setProperty('--im', im ? 'url("' + im + '")' : 'none');
     [].forEach.call($('list').children, function (e) { e.classList.toggle('cur2', +e.getAttribute('data-k') === idx); });
@@ -598,7 +600,7 @@ input{-webkit-user-select:text;user-select:text}
   $('fav').onclick = function () {
     var t = songs[idx].title, k = favs.indexOf(t);
     if (k >= 0) favs.splice(k, 1); else favs.push(t);
-    lsSet('fav', favs); this.textContent = k >= 0 ? '🤍' : '❤️'; this.classList.toggle('on', k < 0);
+    lsSet('fav', favs); this.textContent = k >= 0 ? '🤍' : '❤️'; this.classList.toggle('on', k < 0); $('rxHeart').classList.toggle('on', k < 0);
     var me = this; me.classList.add('pop'); setTimeout(function () { me.classList.remove('pop'); }, 220);
     toast(k >= 0 ? 'Đã bỏ khỏi bài thích' : 'Đã thêm vào bài thích ❤️');
     if (favOnly && favs.length < 2) { favOnly = false; lsSet('favOnly', false); }
@@ -724,6 +726,8 @@ input{-webkit-user-select:text;user-select:text}
   au.addEventListener('seeked', function () { CM.shown = {}; });
   ['rxHeart', 'rxCry', 'rxFire'].forEach(function (id) {
     $(id).onclick = function () {
+      // ❤️ = thích bài (thêm vào Bài thích) + thả tim; bấm lại để bỏ thích
+      if (id === 'rxHeart') { var was = isFav(idx); $('fav').onclick.call($('fav')); if (was) return; }
       var k = this.getAttribute('data-k'), r = this.getBoundingClientRect(), now = Date.now();
       var pp = document.createElement('div'); pp.className = 'pop'; pp.textContent = this.firstChild.textContent;
       pp.style.left = (r.left + 10) + 'px'; pp.style.top = (r.top) + 'px'; pp.style.setProperty('--x', (Math.random() * 60 - 50) + 'px');

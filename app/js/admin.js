@@ -271,6 +271,7 @@
       }
       c.querySelector('h2').appendChild(lv);
       c.querySelector('h2').appendChild(hb);
+      var cb = el('button', 'btn sm', '💬 Bình luận'); cb.onclick = function () { commentsView(); }; c.querySelector('h2').appendChild(cb);
       c.querySelector('h2').appendChild(add);
       var L = el('div', 'mlist');
       L.appendChild(el('div', 'mrow mhead', '<span></span><span>Bài</span><span class="d">Dài</span><span class="l">Lời</span><span class="s">Tóm tắt</span><span></span>'));
@@ -614,6 +615,30 @@
     });
     Object.keys(A).forEach(function (k) { if (!B[k]) out.push(['del', 'Xóa bài ' + esc(A[k].title)]); });
     return out;
+  }
+  // Bình luận trang Nhạc Tổng Tài: xem, ẩn/hiện, xóa
+  function commentsView() {
+    $('title').textContent = 'Bình luận trang Nhạc'; $('subtitle').textContent = '300 bình luận mới nhất · bình luận có lời lẽ xấu tự ẩn, bạn có thể hiện lại hoặc xóa';
+    var view = $('view'); view.innerHTML = '<div class="empty">Đang tải bình luận…</div>';
+    api('/a/nhacc').then(function (j) {
+      if (!j.ok) throw new Error(j.error || 'lỗi');
+      view.innerHTML = '';
+      var c = card(j.list.length + ' bình luận', j.list.filter(function (x) { return x.hid; }).length + ' đang ẩn');
+      var bk = el('button', 'btn sm', '‹ Quay lại'); bk.style.marginLeft = 'auto'; bk.onclick = function () { go('music'); }; c.querySelector('h2').appendChild(bk);
+      var box = el('div', 'hist'); c.appendChild(box); view.appendChild(c);
+      if (!j.list.length) box.appendChild(el('div', 'muted', 'Chưa có bình luận nào.'));
+      j.list.forEach(function (x) {
+        var r = el('div', 'hrow');
+        r.innerHTML = '<div class="hdot"></div><div class="hm"><div class="ht"><b>' + esc(x.name || 'Ẩn danh') + '</b>' + (x.hid ? '<span class="tag">Đang ẩn</span>' : '') +
+          '</div><div class="muted">' + esc(x.song) + (x.at >= 0 ? ' · ♪ ' + Math.floor(x.at / 60) + ':' + ('0' + (x.at % 60)).slice(-2) : '') + ' · ' + when(x.ts) + ' · ❤️ ' + (x.likes || 0) + '</div><div>' + esc(x.txt) + '</div></div>';
+        var acts = el('div', 'ha');
+        var bh = el('button', 'btn sm', x.hid ? 'Hiện lại' : 'Ẩn');
+        bh.onclick = function () { bh.disabled = true; api('/a/nhacc', { method: 'POST', body: JSON.stringify({ id: x.id, act: x.hid ? 'show' : 'hide' }) }).then(function (k) { if (!k.ok) throw new Error(k.error); commentsView(); }).catch(function (e) { bh.disabled = false; alert('Lỗi: ' + e.message); }); };
+        var bd = el('button', 'btn sm dark', 'Xóa');
+        bd.onclick = function () { if (!confirm('Xóa hẳn bình luận này? Không lấy lại được.')) return; bd.disabled = true; api('/a/nhacc', { method: 'POST', body: JSON.stringify({ id: x.id, act: 'del' }) }).then(function (k) { if (!k.ok) throw new Error(k.error); r.remove(); }).catch(function (e) { bd.disabled = false; alert('Lỗi: ' + e.message); }); };
+        acts.appendChild(bh); acts.appendChild(bd); r.appendChild(acts); box.appendChild(r);
+      });
+    }).catch(function (e) { view.innerHTML = '<div class="empty">Không tải được bình luận: ' + esc(e.message) + '<br>Kiểm tra đã dán worker mới lên Cloudflare chưa.<br><br><button class="btn" onclick="history.back()">Quay lại</button></div>'; });
   }
   function historyView(kind) {
     var back = kind === 'channels' ? 'channels' : 'music';

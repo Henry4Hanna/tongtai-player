@@ -1524,7 +1524,7 @@
   })();
 
   w.Player = {
-    audioOnly: audioOnly,
+    audioOnly: audioOnly, openYouTube: openYouTube,
     isMini: function () { return mini; }, swipedAt: function () { return swipeAt; }, setMini: setMini, miniClick: miniClick,
     inMenu: function () { return mode === 'menu' || !!up || sleepHold; },
     cycleSleep: function () { cycleSleep(); if (isOpen && mode === 'btn') renderBtns(); }, setSleep: function (v) { setSleep(v); volBack(); paintSleepBadge(); }, sleepInfo: function () { return sleepLabel(); }, _sleepIn: function (ms) { sleep.mode = 't'; sleep.at = Date.now() + ms; },

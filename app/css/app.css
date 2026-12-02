@@ -2379,7 +2379,7 @@ html.elder.mobile #pl-btns .plb.big.wide { min-width: 72px; padding: 0 12px; }
 html.elder #pl-ui .pl-track { margin: 0 26px; }
 html.elder.mobile #pl-ui .pl-track { margin: 0 18px; }
 /* 2.47.6: số BUILD của file giao diện (app so với config.js; khác thì tự tải lại) — đổi mỗi bản */
-:root { --tt-build: 197; }
+:root { --tt-build: 198; }
 /* 2.47.9: nút xe 🚗 kế bên Sáng/Tối */
 .mobile .mcarbtn { right: 48px !important; }
 .carbtn svg { width: 60%; height: 60%; }
@@ -2507,3 +2507,26 @@ html.ef-xl.mobile .emqt { font-size: 23px; }
 .mobile #pl-msg .ytt { font-size: 19px; } .mobile #pl-msg .yts { font-size: 14px; } .mobile #pl-msg .ytb div { font-size: 15px; padding: 10px 16px; }
 /* 2.50.3: Top 10 (có số hạng): nhãn thể loại không bị kéo dài cả chiều cao ảnh */
 .mobile .thumb.ranked .badge.cat, .mobile .row-hot .thumb.hasinfo .badge.cat, .mobile .row-hot .thumb.hasinfo:has(.ctl .badge.tag) .badge.cat { top: 38px; bottom: auto; height: auto; }
+
+/* 2.50.4: bấm hình phim -> khung link YouTube */
+.thumb.poster.ytp{cursor:pointer}
+.thumb.poster.ytp:active{transform:scale(.98)}
+.ytsbg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9000;opacity:0;transition:opacity .25s}
+.ytsbg.on{opacity:1}
+.ytsheet{position:fixed;left:50%;bottom:0;width:min(480px,100%);transform:translate(-50%,105%);transition:transform .3s ease;z-index:9001;background:#17141c;color:#fff;border-radius:22px 22px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.6);box-sizing:border-box}
+.ytsheet.on{transform:translate(-50%,0)}
+.ytsgrab{width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.25);margin:0 auto 12px}
+.ytstop{display:flex;gap:12px;align-items:center}
+.ytsth{width:64px;height:92px;border-radius:10px;flex:none;background:#333 center/cover}
+.ytstx{min-width:0}
+.ytstx b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;line-height:1.35}
+.ytstx small{display:block;color:rgba(255,255,255,.55);font-size:12px;margin-top:4px}
+.ytslink{margin-top:14px;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 10px 10px 12px}
+.ytsyt{flex:none;width:28px;height:20px;background:#f00;border-radius:6px;position:relative}
+.ytsyt:after{content:"";position:absolute;left:11px;top:5px;border-left:8px solid #fff;border-top:5px solid transparent;border-bottom:5px solid transparent}
+.ytslink span{flex:1;min-width:0;font-size:15px;color:#9AD7FF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-user-select:text;user-select:text;cursor:pointer}
+.ytscp{flex:none;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:10px;padding:8px 11px;font-weight:700;font-size:13px;font-family:inherit}
+.ytsbtn{display:block;width:100%;margin-top:10px;border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:800;color:#fff;background:rgba(255,255,255,.1);font-family:inherit;cursor:pointer}
+.ytsbtn.red{background:#E62117}
+.ytsrow{display:flex;gap:10px}.ytsrow .ytsbtn{flex:1}
+.ytsnote{margin-top:10px;font-size:12px;color:rgba(255,255,255,.5);text-align:center}

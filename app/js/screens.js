@@ -1764,6 +1764,42 @@
     return view;
   }
 
+  /* ---------- Khung link YouTube (bấm hình phim) ---------- */
+  function ytSheet(item) {
+    var id = String(item.id || ''), vid = /^[\w-]{11}$/.test(id);
+    var url = vid ? 'https://youtu.be/' + id : 'https://www.youtube.com/playlist?list=' + id;
+    var bg = el('div', 'ytsbg'), sh = el('div', 'ytsheet');
+    sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-label', 'Link YouTube');
+    var topr = el('div', 'ytstop'), th = el('div', 'ytsth');
+    if (item.thumb || item.hero) th.style.backgroundImage = 'url("' + (item.thumb || item.hero) + '")';
+    var tx = el('div', 'ytstx'), t1 = el('b'), t2 = el('small');
+    t1.textContent = item.title || '';
+    t2.textContent = [item.ch || 'YouTube', item.dur ? UI.fmtLong(item.dur) : (item.eps ? item.eps + ' tập' : '')].filter(Boolean).join(' · ');
+    tx.appendChild(t1); tx.appendChild(t2); topr.appendChild(th); topr.appendChild(tx);
+    var lk = el('div', 'ytslink'), ic = el('i', 'ytsyt'), us = el('span'), cp = el('button', 'ytscp');
+    us.textContent = url.replace(/^https:\/\/(www\.)?/, ''); cp.textContent = '📋 Chép';
+    lk.appendChild(ic); lk.appendChild(us); lk.appendChild(cp);
+    var bo = el('button', 'ytsbtn red'); bo.textContent = '▶ Mở trong YouTube';
+    var row = el('div', 'ytsrow'), bs = el('button', 'ytsbtn'), bb = el('button', 'ytsbtn');
+    bs.textContent = '📤 Chia sẻ link'; bb.textContent = '↩ Quay lại'; row.appendChild(bs); row.appendChild(bb);
+    var nt = el('div', 'ytsnote'); nt.textContent = 'Mở YouTube sẽ rời Tổng Tài TV một lát, quay lại app là xem tiếp được';
+    [el('div', 'ytsgrab'), topr, lk, bo, row, nt].forEach(function (x) { sh.appendChild(x); });
+    d.body.appendChild(bg); d.body.appendChild(sh);
+    setTimeout(function () { bg.classList.add('on'); sh.classList.add('on'); }, 10);
+    function shut() { bg.classList.remove('on'); sh.classList.remove('on'); d.removeEventListener('keydown', key, true); setTimeout(function () { bg.remove(); sh.remove(); }, 300); }
+    function key(e) { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); shut(); } }
+    d.addEventListener('keydown', key, true);
+    function copy() {
+      var done = function () { UI.toast('Đã chép link YouTube ✓'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, fall); else fall();
+      function fall() { var ta = el('textarea'); ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0'; d.body.appendChild(ta); ta.select(); try { d.execCommand('copy'); done(); } catch (x) { UI.toast(url); } ta.remove(); }
+    }
+    cp.onclick = copy; us.onclick = copy;
+    bo.onclick = function () { shut(); if (vid && w.Player && w.Player.openYouTube) w.Player.openYouTube(id); else { var o = null; try { o = w.open(url, '_blank'); } catch (x) { /* bỏ qua */ } if (!o) w.location.href = url; } };
+    bs.onclick = function () { if (navigator.share) navigator.share({ title: item.title || 'Tổng Tài TV', url: url }).catch(function () {}); else copy(); };
+    bb.onclick = shut; bg.onclick = shut;
+  }
+
   /* ---------- Chi tiết ---------- */
 
   function Detail(item) {
@@ -1776,6 +1812,11 @@
     var poster = UI.thumb(item, true);
     poster.className = 'thumb poster';
     top.appendChild(poster);
+    // 2.50.4: bấm hình phim (điện thoại/máy tính) -> khung link YouTube: chép, mở YouTube, chia sẻ
+    if (!w.tizen) {
+      poster.classList.add('ytp');
+      poster.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); ytSheet(item); });
+    }
 
     var info = el('div', 'dinfo');
     var chips = el('div', 'chips');

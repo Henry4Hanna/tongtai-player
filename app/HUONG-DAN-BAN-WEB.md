@@ -324,6 +324,7 @@ Lỗi Google “Access blocked … has not completed the Google verification pro
 - **Bản 2.38.1:** điện thoại có **phim thu nhỏ**: đang xem bấm nút **⌄** (cạnh ✕ Đóng) hoặc vuốt xuống. Phim thu vào góc, vẫn chạy khi lướt app. Chạm để phóng to, kéo để dời góc, ✕ để tắt.
 - **Bản 2.38.3:** trang Nhạc kiểu karaoke: câu đang hát ở giữa màn hình giờ **màu vàng** như logo (trước là chữ trắng).
 - **Bản 2.38.4:** màn hình chờ nét hơn (ảnh bìa lớn nhất), sửa chiếc lá trên logo có lúc hiện to, bỏ báo lỗi webapis.js. Bản Samsung đổi mã gói thành **TongTaiTV2** (`config.xml`).
+- **Bản 2.50.4:** Trang phim: bấm vào hình phim hiện khung link YouTube — chép link, mở thẳng app YouTube, chia sẻ link (điện thoại và máy tính). Trang quản trị: mục Nhạc có nút 💬 Bình luận để xem, ẩn, xóa bình luận trang Nhạc Tổng Tài.
 - **Bản 2.50.3:** Top 10: nhãn “Hoạt hình” không còn bị kéo dài. Kênh mới thêm ở trang quản trị hiện trong 10 phút (trước là 3 giờ); màn hình khởi động đếm đúng số kênh.
 - **Bản 2.50.2:** Trang Hoạt hình (điện thoại): Đề xuất và Top 10 chỉ phim hoạt hình. Phim chủ video chặn nhúng: nút “Mở bằng app YouTube” hoặc “Tập sau”.
 - **Bản 2.50.1:** Ông bà trên điện thoại ngang: câu nói tổng tài gọn dưới ảnh phim, vừa 1 màn hình.

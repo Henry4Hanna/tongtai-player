@@ -5,7 +5,7 @@ window.APP_CONFIG = {
 
   // Samsung TV: địa chỉ trang phát video trên GitHub Pages (xem README mục PLAYER_HOST).
   // Android không cần. CHỈ có một dòng PLAYER_HOST trong file này.
-  PLAYER_HOST: 'https://henry4hanna.github.io/tongtai-player/',
+  PLAYER_HOST: 'https://henry4hanna.github.io/tongtaitv/',
 
   REGION: 'VN',
   LANG: 'vi',
@@ -28,8 +28,8 @@ window.APP_CONFIG = {
   THEME: 'dark',   // giao diện: 'dark' (tối), 'light' (sáng), 'auto' (theo máy). Đổi trong Cài đặt cũng được.
 
   AUTHOR: 'Ryan Nguyen',
-  VERSION: '2.50.6',
-  BUILD: 200,
+  VERSION: '2.50.7',
+  BUILD: 201,
   UPDATED: '11/11/2026',
   CONTACT: '',
   // Kiểm tra bản mới: địa chỉ file version.json. Để trống = tự dùng PLAYER_HOST + 'app/version.json' (TV)
@@ -43,7 +43,7 @@ window.APP_CONFIG = {
   MUSIC: 'songs',       // nhạc nền Trang chủ: 'songs' (nhạc của tôi, lần lượt), 'songsx' (nhạc của tôi, trộn bài), 'auto' (5 bản hòa tấu), 'off', hoặc số bài 0–4
   MUSIC_URL: '',
   ADMIN_HASHES: ['95db4e4e635ec618bced1909f3fe20fcbab24956bb52560573ba3d33ea9be03c', 'dfc441d28737366d7329d2264ee8c8f326b77e939d70c2876df2a458308b5772'],  // email quản trị (mã hóa SHA-256, không lộ email). Đồng bộ bằng email này thì trang Thông tin hiện mục Quản trị
-  ADMIN_PAGE: 'https://henry4hanna.github.io/tongtai-player/app/admin.html',  // địa chỉ trang quản trị (TV hiện mã QR tới đây)
+  ADMIN_PAGE: 'https://henry4hanna.github.io/tongtaitv/app/admin.html',  // địa chỉ trang quản trị (TV hiện mã QR tới đây)
   STATS_URL: 'https://tongtai-stats.ryannguyen0128.workers.dev/',        // máy chủ thống kê cho trang quản trị (Cloudflare Worker), ví dụ https://tongtai-stats.ten-cua-ban.workers.dev . Để trống = không gửi gì
   MUSIC_VIEW: 'split',  // trang Nhạc: 'split' (Kiểu A: chia đôi) hoặc 'karaoke' (Kiểu B: toàn màn hình)        // địa chỉ trang web có thư mục music/ (GitHub Pages của bạn). Để trống = tự dò theo bản web / PLAYER_HOST
   MUSIC_VOL: 'low',     // âm lượng nhạc nền: 'low', 'mid', 'high'

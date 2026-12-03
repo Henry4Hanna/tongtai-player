@@ -7,6 +7,8 @@
 /* Trang phát video trung gian cho Samsung TV (và Android nếu cần).
    Đặt trên GitHub Pages (https) để YouTube chấp nhận. Không chứa API key.
    App TV nhúng trang này trong iframe và điều khiển bằng postMessage. */
+// Mở thẳng tongtaitv.com (không nằm trong app TV, không có tham số) -> chuyển sang app
+if (window.top === window && !location.search && !location.hash) location.replace('app/');
 (function () {
   var player = null, pending = null, par = window.parent;
   function send(m) { try { par.postMessage(JSON.stringify(m), '*'); } catch (e) {} }

@@ -2863,7 +2863,7 @@
       .replace(/https?:\/\/\S+/g, ' ').replace(/#[^\s#]+/g, ' ').replace(/@[\w.]+/g, ' ')
       .replace(/[\u2600-\u27BF]|[\uD83C-\uDBFF][\uDC00-\uDFFF]/g, ' ');
     var parts = t.replace(/([.!?…])\s+/g, '$1\n').split(/[\n\r]+/).map(function (x) { return x.replace(/\s+/g, ' ').replace(/^[\s\-–•*|:]+/, '').trim(); })
-      .filter(function (x) { return x.length >= 12 && !/đăng ký|subscribe|theo dõi kênh|like|bản quyền|copyright|liên hệ|contact|facebook|tiktok|zalo|dàn dựng|edsa|tiêu chuẩn|mục đích giải trí|trích phim|video này|xem thêm|playlist|danh sách phát|tập tiếp|full bộ|nhấn chuông|bấm chuông|cảm ơn các bạn/i.test(x); });
+      .filter(function (x) { return x.length >= 12 && !/đăng ký|subscribe|theo dõi kênh|like|bản quyền|copyright|liên hệ|contact|facebook|tiktok|zalo|dàn dựng|edsa|tiêu chuẩn|mục đích giải trí|trích phim|video này|xem thêm|playlist|danh sách phát|tập tiếp|full bộ|nhấn chuông|bấm chuông|cảm ơn các bạn|chào mừng|kênh phim|kênh của|của chúng tôi|khám phá những|hãy cùng|đừng quên|ủng hộ kênh|mỗi ngày một|cập nhật liên tục|thuyết minh|lồng tiếng việt/i.test(x); });
     var out = [];
     parts.forEach(function (x) { if (out.length < 4 && out.indexOf(x) < 0) out.push(x.length > 110 ? x.slice(0, 107).replace(/\s+\S*$/, '') + '…' : x); });
     return out;

@@ -2379,7 +2379,7 @@ html.elder.mobile #pl-btns .plb.big.wide { min-width: 72px; padding: 0 12px; }
 html.elder #pl-ui .pl-track { margin: 0 26px; }
 html.elder.mobile #pl-ui .pl-track { margin: 0 18px; }
 /* 2.47.6: số BUILD của file giao diện (app so với config.js; khác thì tự tải lại) — đổi mỗi bản */
-:root { --tt-build: 199; }
+:root { --tt-build: 200; }
 /* 2.47.9: nút xe 🚗 kế bên Sáng/Tối */
 .mobile .mcarbtn { right: 48px !important; }
 .carbtn svg { width: 60%; height: 60%; }
@@ -2556,3 +2556,20 @@ html.ef-xl.mobile .emqt { font-size: 23px; }
 .dqft small{display:block;font-size:12px;color:rgba(255,255,255,.55);margin-top:4px}
 .dqb{margin-top:10px;border-radius:14px;padding:13px;text-align:center;font-size:16px;font-weight:800;background:rgba(255,255,255,.1);cursor:pointer}
 .dqb.y{background:linear-gradient(90deg,#FFC24A,#F08A1C);color:#1a1206;margin-top:14px}
+
+/* 2.50.6: Tóm tắt trên màn hình lớn (máy tính, Tesla): khung giữa màn hình, chữ to (giao diện lớn được thu theo màn hình) */
+html:not(.mobile) .sumsh { max-height: calc(100% - 60px); left: 50%; right: auto; width: min(1180px, 94vw); transform: translate(-50%, 100%); padding: 18px 40px 34px; border-radius: 30px 30px 0 0; }
+html:not(.mobile) .sumov.on .sumsh { transform: translate(-50%, 0); }
+html:not(.mobile) .sumsim { height: 180px; border-radius: 20px; }
+html:not(.mobile) .sumsh .sumk { font-size: 18px; margin-top: 14px; }
+html:not(.mobile) .sumsh .sumt { font-size: 36px; line-height: 1.25; margin: 4px 0 8px; }
+html:not(.mobile) .sumsh .suml { font-size: 29px; line-height: 1.5; }
+html:not(.mobile) .sumsh .sumli { padding-left: 24px; }
+html:not(.mobile) .sumsh .summ { font-size: 23px; }
+html:not(.mobile) .summood { gap: 10px; margin: 12px 0 6px; }
+html:not(.mobile) .summood .chip { font-size: 24px; padding: 6px 16px; }
+html:not(.mobile) .summoodk { font-size: 23px; }
+html:not(.mobile) .sumbt { gap: 16px; margin-top: 16px; }
+html:not(.mobile) .sumb { height: 84px; border-radius: 42px; font-size: 30px; }
+html:not(.mobile) .sumsimw .sumsimh { font-size: 26px; margin-top: 24px; }
+html:not(.mobile) .sumsct { font-size: 19px; max-height: 50px; }

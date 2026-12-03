@@ -7,8 +7,54 @@
 /* Trang phát video trung gian cho Samsung TV (và Android nếu cần).
    Đặt trên GitHub Pages (https) để YouTube chấp nhận. Không chứa API key.
    App TV nhúng trang này trong iframe và điều khiển bằng postMessage. */
-// Mở thẳng tongtaitv.com (không nằm trong app TV, không có tham số) -> chuyển sang app
-if (window.top === window && !location.search && !location.hash) location.replace('app/');
+// Mở thẳng tongtaitv.com (không nằm trong app TV, không có tham số) -> hiện trang giới thiệu.
+// Trong app TV (iframe) hoặc có tham số thì vẫn là trang phát video như cũ.
+if (window.top === window && !location.search && !location.hash) (function () {
+  var nhac = /(^|\.)tongtaitv\.com$/.test(location.hostname) ? 'https://nhac.tongtaitv.com/' : 'nhac/';
+  document.title = 'Tổng Tài TV — Phim ngắn tổng tài cho cả gia đình';
+  var st = document.createElement('style');
+  st.textContent = 'html,body{overflow:auto!important;height:auto!important;background:#0d0b10!important}#p{display:none}' +
+    '*{box-sizing:border-box}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#fff;-webkit-font-smoothing:antialiased}' +
+    '.lp{max-width:1180px;margin:0 auto;padding:22px 20px 40px}' +
+    '.lpbg{position:fixed;inset:0;z-index:-1;background:radial-gradient(120% 70% at 50% -10%,#5a3210 0%,#0d0b10 62%)}' +
+    '.lg{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:900}.lg img{width:44px;height:44px;border-radius:12px}.lg b{color:#FFC24A}' +
+    '.hr{display:grid;gap:26px;margin-top:30px}' +
+    '.h1{font-size:clamp(34px,5vw,60px);line-height:1.12;font-weight:900;margin:0}.h1 span{background:linear-gradient(90deg,#FFD34D,#F08A1C);-webkit-background-clip:text;background-clip:text;color:transparent}' +
+    '.sub{margin:14px 0 0;font-size:clamp(16px,1.6vw,20px);color:rgba(255,255,255,.78);line-height:1.55}' +
+    '.ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}' +
+    '.cta{flex:1 1 200px;display:block;padding:16px 18px;border-radius:16px;text-align:center;font-weight:800;font-size:17px;text-decoration:none;color:#fff;background:rgba(255,255,255,.1)}' +
+    '.cta.y{background:linear-gradient(90deg,#FFC24A,#F08A1C);color:#1a1206}' +
+    '.shot{width:100%;aspect-ratio:16/9;border-radius:20px;background:#222 top/cover;box-shadow:0 14px 40px rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.12)}' +
+    '.ft{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:30px}' +
+    '.ft div{background:rgba(255,255,255,.06);border-radius:16px;padding:14px;font-size:14px;line-height:1.4;color:rgba(255,255,255,.72)}.ft b{display:block;color:#fff;font-size:16px;margin-bottom:4px}' +
+    '.h2{font-size:24px;font-weight:900;margin:38px 0 14px}' +
+    '.gal{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.gal figure{margin:0}.gal i{display:block;aspect-ratio:16/10;border-radius:14px;background:#222 top/cover;border:1px solid rgba(255,255,255,.1)}' +
+    '.gal figcaption{font-size:14px;color:rgba(255,255,255,.7);margin-top:6px;font-weight:600}' +
+    '.dev{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.dev div{background:rgba(255,211,77,.08);border:1px solid rgba(255,211,77,.25);border-radius:16px;padding:14px;font-size:14px;color:rgba(255,255,255,.75);line-height:1.45}.dev b{display:block;font-size:16px;color:#FFD34D;margin-bottom:4px}' +
+    '.foot{margin-top:40px;text-align:center;color:rgba(255,255,255,.45);font-size:13px}' +
+    '@media (min-width:860px){.hr{grid-template-columns:1fr 1.15fr;align-items:center}.ft,.dev{grid-template-columns:repeat(4,1fr)}.gal{grid-template-columns:repeat(4,1fr)}}';
+  document.head.appendChild(st);
+  var G = 'app/img/guide/';
+  function gal(img, t) { return '<figure><i style="background-image:url(' + G + img + ')"></i><figcaption>' + t + '</figcaption></figure>'; }
+  var h = '<div class="lpbg"></div><div class="lp">' +
+    '<div class="lg"><img src="app/icon.png" alt="">Tổng Tài <b>TV</b></div>' +
+    '<div class="hr"><div>' +
+      '<h1 class="h1">Phim ngắn <span>tổng&nbsp;tài</span><br>cho cả gia đình</h1>' +
+      '<p class="sub">Xem miễn phí trên điện thoại, máy tính, Tesla và TV Samsung. Không quảng cáo chèn thêm, có giao diện chữ to cho ông bà, nhạc karaoke lời chạy theo nhạc.</p>' +
+      '<div class="ctas"><a class="cta y" href="app/">▶ Mở app ngay</a><a class="cta" href="' + nhac + '">🎵 Nghe Nhạc Tổng Tài</a></div>' +
+    '</div><div class="shot" style="background-image:url(' + G + 'g_home.jpg)"></div></div>' +
+    '<div class="ft"><div><b>📺 TV & Tesla</b>Dùng remote, chữ to, xem được trong xe Tesla</div><div><b>👵 Ông bà</b>Giao diện riêng, nút to, dễ bấm</div>' +
+    '<div><b>👨‍👩‍👧 Gia đình</b>Hồ sơ riêng cho từng người, xem chung cùng lúc</div><div><b>🎵 Nhạc</b>Bài hát tổng tài, karaoke, bình luận</div></div>' +
+    '<div class="h2">Xem thử</div><div class="gal">' + gal('g_detail.jpg', 'Trang phim') + gal('g_elder.jpg', 'Giao diện ông bà') + gal('g_car.jpg', 'Chế độ xem trong xe') + gal('g_music.jpg', 'Nghe nhạc') + '</div>' +
+    '<div class="h2">Dùng trên máy nào?</div><div class="dev">' +
+      '<div><b>📱 iPhone, Android</b>Mở app → nút Chia sẻ → “Thêm vào MH chính” để có biểu tượng như app.</div>' +
+      '<div><b>💻 Máy tính</b>Mở bằng Chrome, Safari hoặc Edge. Dùng chuột hoặc bàn phím.</div>' +
+      '<div><b>🚗 Tesla</b>Mở trình duyệt trong xe, vào tongtaitv.com. Xem khi xe đang đậu.</div>' +
+      '<div><b>📺 TV Samsung, Android TV</b>Cài app Tổng Tài TV, xem mục Hướng dẫn trong app.</div></div>' +
+    '<div class="foot">Tổng Tài TV · thiết kế Ryan Nguyen<br>Phim từ các kênh YouTube, phát bằng trình phát chính thức của YouTube.</div></div>';
+  var wrap = document.createElement('div'); wrap.innerHTML = h; document.body.appendChild(wrap);
+  window.__landing = 1;
+})();
 (function () {
   var player = null, pending = null, par = window.parent;
   function send(m) { try { par.postMessage(JSON.stringify(m), '*'); } catch (e) {} }
@@ -44,6 +90,7 @@ if (window.top === window && !location.search && !location.hash) location.replac
       try { player[m.fn].apply(player, m.args || []); } catch (x) {}
     }
   });
+  if (window.__landing) return;   // trang giới thiệu: không cần trình phát
   var s = document.createElement('script');
   s.src = 'https://www.youtube.com/iframe_api';
   document.head.appendChild(s);

@@ -324,6 +324,7 @@ Lỗi Google “Access blocked … has not completed the Google verification pro
 - **Bản 2.38.1:** điện thoại có **phim thu nhỏ**: đang xem bấm nút **⌄** (cạnh ✕ Đóng) hoặc vuốt xuống. Phim thu vào góc, vẫn chạy khi lướt app. Chạm để phóng to, kéo để dời góc, ✕ để tắt.
 - **Bản 2.38.3:** trang Nhạc kiểu karaoke: câu đang hát ở giữa màn hình giờ **màu vàng** như logo (trước là chữ trắng).
 - **Bản 2.38.4:** màn hình chờ nét hơn (ảnh bìa lớn nhất), sửa chiếc lá trên logo có lúc hiện to, bỏ báo lỗi webapis.js. Bản Samsung đổi mã gói thành **TongTaiTV2** (`config.xml`).
+- **Bản 2.50.9:** tongtaitv.com có trang giới thiệu app (mở app, nghe nhạc, xem thử, dùng trên máy nào). Chia sẻ phim trên tongtaitv.com dùng link ngắn xem.tongtaitv.com/… — gửi qua iMessage, Zalo, Messenger hiện hình bìa và tên phim, bấm vào mở thẳng phim trong app (cần worker xem.tongtaitv.com).
 - **Bản 2.50.8:** “Câu nói tổng tài hôm nay” chỉ hiện ở Trang chủ sau khi đã chọn hồ sơ, không hiện đè lên trang chọn hồ sơ.
 - **Bản 2.50.7:** Đổi tên repository thành **tongtaitv** và dùng tên miền **tongtaitv.com**: cập nhật địa chỉ trang quản trị (mã QR trên TV) và hướng dẫn. TV Samsung: đổi PLAYER_HOST thành https://tongtaitv.com/ (hoặc https://henry4hanna.github.io/tongtaitv/).
 - **Bản 2.50.6:** Tóm tắt trên máy tính và Tesla: khung ở giữa màn hình, chữ to, hình nhỏ lại, thấy đủ nút. Tóm tắt bỏ thêm các câu giới thiệu kênh (“Chào mừng đến với kênh…”, “Khám phá những bộ phim…”).

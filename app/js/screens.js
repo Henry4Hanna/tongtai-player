@@ -6481,11 +6481,17 @@
   }
 
   /* 2.41: Chia sẻ phim cho người ngoài: link YouTube gốc + một câu giới thiệu (không lộ app) */
+  // 2.50.9: link phim ngắn gọn (worker xem.tongtaitv.com): khi chạy trên tongtaitv.com hoặc có SHARE_HOST trong config
+  function shareHost() {
+    var h = String(C.SHARE_HOST || '').trim();
+    if (!h && /(^|\.)tongtaitv\.com$/.test(location.hostname || '')) h = 'https://xem.tongtaitv.com/';
+    return h ? h.replace(/\/*$/, '/') : '';
+  }
   function shareInfo(it) {
     if (!it) return null;
     var id = String(it.id || ''), url = '';
     if (it.kind === 'anime' && /^(PL|OL|UU)[\w-]{10,}$/.test(id)) url = 'https://www.youtube.com/playlist?list=' + id;
-    else if (/^[\w-]{11}$/.test(id)) url = 'https://youtu.be/' + id;
+    else if (/^[\w-]{11}$/.test(id)) url = shareHost() ? shareHost() + id : 'https://youtu.be/' + id;   // 2.50.9: link ngắn xem.tongtaitv.com
     else if (it.kind === 'anime' && it.firstId && /^[\w-]{11}$/.test(it.firstId)) url = 'https://youtu.be/' + it.firstId;
     if (!url) return null;
     var extra = it.kind === 'anime' ? (it.eps > 1 ? it.eps + ' tập' : '') : (it.dur ? UI.fmtLong(it.dur) : '');

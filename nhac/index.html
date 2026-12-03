@@ -209,6 +209,14 @@ input{-webkit-user-select:text;user-select:text}
 .tv .cform{display:none}
 @media (max-width:760px),(orientation:portrait){.rx{top:33vh;right:10px;gap:6px}.rx button{width:44px;height:44px;font-size:19px}}
 @media (orientation:landscape) and (max-height:500px){.flyl{display:none}.rx{top:20%;right:8px;gap:6px}.rx button{width:40px;height:40px;font-size:17px}.rx button small{font-size:9px;margin-top:1px}}
+.au{margin-top:16px;background:rgba(255,255,255,.06);border-radius:18px;padding:16px;border:1px solid rgba(255,211,77,.25)}
+.au h3{margin:0 0 12px;font-size:13px;letter-spacing:.2em;color:#FFD34D}
+.aur{display:flex;gap:12px;align-items:center}.auav{width:58px;height:58px;border-radius:50%;flex:none;object-fit:cover;box-shadow:0 0 0 3px rgba(255,211,77,.3)}
+.aur b{font-size:19px}.aur small{display:block;color:#FFD34D;font-size:13px;font-weight:700;margin-top:2px}
+.au p{margin:12px 0 0;font-size:15px;line-height:1.55;color:rgba(255,255,255,.85)}
+.aust{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.aust span{background:rgba(255,255,255,.08);border-radius:12px;padding:6px 10px;font-size:13px;font-weight:700}
+.aulk{display:block;margin-top:12px;text-align:center;padding:12px;border-radius:12px;background:rgba(255,255,255,.1);color:#fff;font-weight:800;font-size:15px;text-decoration:none}
+.tv .aulk{display:none}
 .toast{position:fixed;left:50%;top:calc(20px + env(safe-area-inset-top));transform:translateX(-50%);background:rgba(20,18,24,.92);padding:10px 18px;border-radius:30px;font-weight:700;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:20}
 .toast.show{opacity:1}
 @media (max-width:760px), (orientation:portrait){
@@ -282,6 +290,12 @@ input{-webkit-user-select:text;user-select:text}
   <div class="card"><h3>📖 TÓM TẮT</h3><p id="sum"></p></div>
   <div class="card"><h3>💡 Ý NGHĨA</h3><p id="yn"></p></div>
   <button class="share" id="share">🔗 Chia sẻ bài này</button>
+  <div class="au"><h3>✍️ VỀ TÁC GIẢ</h3>
+    <div class="aur"><img class="auav" src="icon-192.png" alt=""><div><b>Ryan Nguyen</b><small>Sáng tác &amp; thiết kế Nhạc Tổng Tài</small></div></div>
+    <p>Âm nhạc lấy cảm hứng từ những câu chuyện tổng tài: mạnh mẽ ngoài mặt, dịu dàng bên trong. Nghe để nhớ rằng tình yêu thật luôn tìm được đường về.</p>
+    <div class="aust"><span id="auS">🎵 20 bài hát</span><span id="auL" style="display:none"></span></div>
+    <a class="aulk" id="auTv" href="../app/">📺 Mở Tổng Tài TV</a>
+  </div>
 </div>
 <div class="dim" id="dim"><p id="dimT">Ngủ ngon, tổng tài canh giấc cho em 🌙<small id="dimS"></small></p></div>
 <div class="shbg" id="shbg"></div><div class="sheet" id="sheet" role="dialog" aria-label="Mở YouTube"><div class="pic" id="shPic"></div><h4 id="shT"></h4><small id="shS"></small><button class="yt" id="shYt">▶ Mở YouTube coi phim</button><button id="shBack">↩ Quay lại</button></div>
@@ -674,7 +688,12 @@ input{-webkit-user-select:text;user-select:text}
     ['pointerup', 'pointercancel'].forEach(function (n) { w.addEventListener(n, function () { clearTimeout(t); }); });
     w.addEventListener('contextmenu', function (e) { if (!e.target.closest('button')) e.preventDefault(); });
   })();
-  $('info').onclick = function () { open('pInfo'); if (TV) setTimeout(function () { var b = document.querySelector('#pInfo [data-x]'); if (b) b.focus(); }, 50); };
+  function paintAu() {
+    $('auS').textContent = '🎵 ' + songs.length + ' bài hát';
+    if (LS && LS.all) { $('auL').style.display = ''; $('auL').textContent = '👥 ' + fmtN(LS.all) + ' người nghe'; }
+    if (/(^|\.)tongtaitv\.com$/.test(location.hostname)) $('auTv').href = 'https://tongtaitv.com/app/';
+  }
+  $('info').onclick = function () { paintAu(); open('pInfo'); if (TV) setTimeout(function () { var b = document.querySelector('#pInfo [data-x]'); if (b) b.focus(); }, 50); };
   [].forEach.call(document.querySelectorAll('[data-x]'), function (b) { b.onclick = close; });
   function seekAt(x) { var r = $('track').getBoundingClientRect(), f = Math.min(1, Math.max(0, (x - r.left) / r.width)); au.currentTime = f * (au.duration || songs[idx].dur || 0); }
   var drag = false;

@@ -10,6 +10,12 @@
 // Mở thẳng tongtaitv.com (không nằm trong app TV, không có tham số) -> hiện trang giới thiệu.
 // Trong app TV (iframe) hoặc có tham số thì vẫn là trang phát video như cũ.
 if (window.top === window && !location.search && !location.hash) (function () {
+  // Mở từ biểu tượng ở màn hình chính iPhone: vào thẳng app
+  if (window.navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) { location.replace('app/'); return; }
+  // Biểu tượng + tên khi "Thêm vào MH chính" từ trang này
+  [['apple-touch-icon', 'app/apple-touch-icon.png'], ['icon', 'app/icon.png']].forEach(function (x) { var l = document.createElement('link'); l.rel = x[0]; l.href = x[1]; document.head.appendChild(l); });
+  var mt = document.createElement('meta'); mt.name = 'apple-mobile-web-app-title'; mt.content = 'Tổng Tài TV'; document.head.appendChild(mt);
+  var mc = document.createElement('meta'); mc.name = 'apple-mobile-web-app-capable'; mc.content = 'yes'; document.head.appendChild(mc);
   var nhac = /(^|\.)tongtaitv\.com$/.test(location.hostname) ? 'https://nhac.tongtaitv.com/' : 'nhac/';
   document.title = 'Tổng Tài TV — Phim ngắn tổng tài cho cả gia đình';
   var st = document.createElement('style');

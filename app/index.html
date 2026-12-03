@@ -102,6 +102,8 @@
   // Lỗi JavaScript hiện thẳng lên màn hình để chụp ảnh gửi lại
   window.onerror = function (msg, src, line, col) {
     if (/webapis\.js/.test(String(src || ''))) return;   // 2.38.4: lỗi trong thư viện của Samsung, không phải của app
+    // 2.50.11: lỗi bên trong thư viện của trang khác (Google đăng nhập, YouTube): trình duyệt chỉ báo "Script error", không phải lỗi app
+    if (/^Script error\.?$/i.test(String(msg || '')) && !line) { try { if (window.Log) window.Log.err('Lỗi trong thư viện ngoài (Google/YouTube)'); } catch (e) {} return; }
     var b = document.getElementById('booterr');
     if (!b) return;
     b.style.display = 'block';

@@ -2828,11 +2828,15 @@
   var DQ_CATS = { bado: ['Tổng tài', 'Báo thù'], ngotsung: ['Ngọt sủng'], haomon: ['Thiên kim', 'Giả nghèo'], hoihan: ['Hôn nhân', 'Giả chết'], haihuoc: ['Hài', 'Trẻ em'] };
   function dailyQuote() {
     if (w.tizen || w.AndroidApp || !w.Quotes || !w.Quotes.get || elderOn()) return;
+    // 2.50.8: chỉ hiện ở Trang chủ, sau khi đã chọn hồ sơ (không hiện ở trang chọn hồ sơ)
+    var cv = current();
+    if (!cv || cv.name !== 'home' || whoLocked()) { if ((dailyQuote.n = (dailyQuote.n || 0) + 1) < 400) setTimeout(dailyQuote, 3000); return; }
     var n = new Date(), day = Math.floor((n.getTime() - n.getTimezoneOffset() * 60000) / 864e5), key = 'dq.' + (Store.profile() || 'g');
     if (Store.keep(key) === day) return;
     var q = w.Quotes.get(((day % w.Quotes.count) + w.Quotes.count) % w.Quotes.count);
     Api.followedFilms().catch(function () { return []; }).then(function (all) {
       if (Store.keep(key) === day || d.getElementById('dqsheet')) return;
+      var cv2 = current(); if (!cv2 || cv2.name !== 'home' || whoLocked()) { setTimeout(dailyQuote, 3000); return; }
       var want = DQ_CATS[q.catId] || ['Tổng tài'];
       var pool = all.filter(function (f) { return !f.anime && !f.movie && f.kind !== 'anime' && Api.catsOf(f).some(function (c) { return want.indexOf(c) >= 0; }); });
       if (!pool.length) pool = all.filter(function (f) { return !f.anime && !f.movie && f.kind !== 'anime'; });

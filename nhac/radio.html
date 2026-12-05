@@ -240,7 +240,7 @@ function onSong(){var i=P.idx();if(i===lastIdx)return;var first=lastIdx<0;lastId
  d.classList.add('out');setTimeout(function(){d.classList.remove('out');d.classList.add('in');showSong();void d.offsetWidth;d.classList.remove('in');},650);}
 function onPlay(){var p=!P.au.paused;$('stage').classList.toggle('spin',p);$('play').textContent=p?'❚❚':'▶';}
 $('next').onclick=function(){goNext(true)};$('prev').onclick=goPrev;
-$('play').onclick=function(){if(P.au.paused)P.au.play().catch(function(){});else P.au.pause();};
+$('play').onclick=function(){if(P.au.paused)P.au.play().catch(function(){try{P.tap()}catch(e){}});else P.au.pause();};
 // hết bài: cứ 2 bài thì kể một chuyện vui rồi sang bài
 // sóng nhạc
 var cv=$('wave'),cx=cv.getContext('2d'),N=48,h=[],tt=0;for(var i=0;i<N;i++)h.push(0);
@@ -294,7 +294,7 @@ $('rclose').onclick=function(){P.closeRadio()};
 $('rtv').onclick=function(){var u=/tongtaitv\.com$/.test(location.hostname)?'https://tongtaitv.com/app/':'../app/';try{top.location.href=u}catch(e){location.href=u}};
 addEventListener('resize',place);
 window.radioOpen=function(){window.__open=true;place();onSong();meta();onPlay();paintSleep();try{radioLive(P.live())}catch(e){}setTimeout(function(){P.liveNow()},800);
- if(P.au.paused){if(station.t&&station.t.indexOf((P.songs()[P.idx()]||{}).title)<0)goNext(true);else P.au.play().catch(function(){});}};
+ if(P.au.paused){if(station.t&&station.t.indexOf((P.songs()[P.idx()]||{}).title)<0)goNext(true);else P.au.play().catch(function(){try{P.tap()}catch(e){}});setTimeout(function(){if(P.au.paused)try{P.tap()}catch(e){}},1200);}};
 window.radioClose=function(){window.__open=false;$('chat').classList.remove('on');};
 window.radioSong=function(){onSong();meta();};window.radioPlay=onPlay;
 

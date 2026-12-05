@@ -258,6 +258,12 @@ input{-webkit-user-select:text;user-select:text}
 }
 @media (prefers-reduced-motion:reduce){.eq rect{animation:none}.disc,.disc.on,body.playing .bg{animation:none}.st .ch{animation:none}.quote p.in{animation:none}}
 .rdw{position:fixed;inset:0;z-index:12;opacity:0;pointer-events:none;transform:scale(1.03);transition:opacity .35s,transform .35s;background:#07080c}
+.rdtap{position:fixed;inset:0;z-index:13;display:none;align-items:center;justify-content:center;background:rgba(5,4,12,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.rdtap.on{display:flex}
+.rdtap button{display:flex;flex-direction:column;align-items:center;gap:10px;background:none;border:none;color:#fff;font-family:inherit;cursor:pointer}
+.rdpl{width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:40px;color:#1a1206;background:linear-gradient(135deg,#FFB547,#FF7A1C);box-shadow:0 0 0 0 rgba(255,181,71,.6);animation:rdpulse 1.6s infinite}
+@keyframes rdpulse{70%{box-shadow:0 0 0 26px rgba(255,181,71,0)}100%{box-shadow:0 0 0 0 rgba(255,181,71,0)}}
+.rdtap b{font-size:20px}.rdtap small{font-size:13px;opacity:.7}
 .rdw.open{opacity:1;pointer-events:auto;transform:none}
 .rdw iframe{width:100%;height:100%;border:0;display:block;background:#07080c}
 body.rdopen .wrap,body.rdopen .rx,body.rdopen .flyl{visibility:hidden}
@@ -334,6 +340,7 @@ body.rdopen .wrap,body.rdopen .rx,body.rdopen .flyl{visibility:hidden}
   </div>
 </div>
 <div class="rdw" id="rdw"></div>
+<div class="rdtap" id="rdtap"><button><span class="rdpl">▶</span><b>Chạm để nghe Radio</b><small>📻 Radio Tổng Tài</small></button></div>
 <div class="dim" id="dim"><p id="dimT">Ngủ ngon, tổng tài canh giấc cho em 🌙<small id="dimS"></small></p></div>
 <div class="shbg" id="shbg"></div><div class="sheet" id="sheet" role="dialog" aria-label="Mở YouTube"><div class="pic" id="shPic"></div><h4 id="shT"></h4><small id="shS"></small><button class="yt" id="shYt">▶ Mở YouTube coi phim</button><button id="shBack">↩ Quay lại</button></div>
 <div class="toast" id="toast"></div>
@@ -974,22 +981,26 @@ body.rdopen .wrap,body.rdopen .rx,body.rdopen .flyl{visibility:hidden}
   function rdPlay() { if (rdOn && rdWin() && rdWin().radioPlay) rdWin().radioPlay(); }
   window.NH = {
     au: au, YN: YN, songs: function () { return songs; }, idx: function () { return idx; }, load: load, songImg: songImg,
-    statsUrl: function () { return cmBase(); }, liveNow: function () { lvSend(true); }, live: function () { return LV; },
+    statsUrl: function () { return cmBase(); }, liveNow: function () { lvSend(true); }, tap: function () { rdTap(); }, live: function () { return LV; },
     meta: function (album, artist) { if (!('mediaSession' in navigator) || !songs[idx]) return; try { var im = songImg(idx), abs = im ? new URL(im, location.href).href : new URL('../app/icon.png', location.href).href; navigator.mediaSession.metadata = new MediaMetadata({ title: songs[idx].title, artist: artist, album: album, artwork: [{ src: abs, sizes: '512x512' }, { src: abs, sizes: '480x360' }] }); } catch (e) {} },
     listeners: function () { return LS && LS.today ? fmtN(LS.today) : ''; },
     react: function (k) { var b = $({ heart: 'rxHeart', cry: 'rxCry', fire: 'rxFire' }[k]); if (b && b.onclick) b.onclick.call(b); },
     refreshRx: function (cb) { var u = cmBase(), sg = songs[idx]; if (!u || !sg) return; fetch(u + '/nhac/c?s=' + encodeURIComponent(slug(sg))).then(function (r) { return r.json(); }).then(function (j) { if (j && j.ok && j.rx) { if (CM.s === slug(sg)) { CM.rx = j.rx; paintRx(); } cb(j.rx); } }).catch(function () {}); },
     sleep: function (n) { unDim(); sleepAt = n ? Date.now() + n * 60e3 : 0; sleepMin = n || 0; sli = SL.indexOf(n); if (!n) sli = -1; $('sleep').classList.toggle('on', !!n); },
     sleepAt: function () { return sleepAt; }, sleepMin: function () { return sleepAt ? sleepMin : 0; },
-    closeRadio: function () { rdOn = false; $('rdw').classList.remove('open'); document.body.classList.remove('rdopen'); var w = rdWin(); if (w && w.radioClose) w.radioClose(); try { au.volume = 1; } catch (e) {} if (TV) setTimeout(function () { $('radioB').focus(); }, 50); }
+    closeRadio: function () { rdOn = false; $('rdtap').classList.remove('on'); $('rdw').classList.remove('open'); document.body.classList.remove('rdopen'); var w = rdWin(); if (w && w.radioClose) w.radioClose(); try { au.volume = 1; } catch (e) {} if (TV) setTimeout(function () { $('radioB').focus(); }, 50); }
   };
   function openRadio() {
     if (!songs.length) return;
     if (!rdF) { rdF = document.createElement('iframe'); rdF.title = 'Radio Tổng Tài'; rdF.src = 'radio.html?v=2518'; rdF.onload = function () { if (rdOn && rdWin().radioOpen) rdWin().radioOpen(); }; $('rdw').appendChild(rdF); }
     else if (rdWin() && rdWin().radioOpen) setTimeout(function () { rdWin().radioOpen(); }, 30);
     rdOn = true; close(); $('rdw').classList.add('open'); document.body.classList.add('rdopen');
-    if (au.paused) au.play().catch(function () {});   // phát ngay trong lúc chạm (iPhone cần)
+    if (au.paused) au.play().catch(function () { rdTap(); });   // phát ngay trong lúc chạm (iPhone cần); mở bằng link thì chờ chạm
   }
+  // iPhone không cho tự phát nhạc khi mở thẳng link Radio: hiện nút lớn "Chạm để nghe"
+  function rdTap() { if (rdOn && au.paused) $('rdtap').classList.add('on'); }
+  $('rdtap').onclick = function () { $('rdtap').classList.remove('on'); au.play().catch(function () {}); var w = rdWin(); if (w && w.radioPlay) setTimeout(w.radioPlay, 300); };
+  au.addEventListener('play', function () { $('rdtap').classList.remove('on'); });
   $('radioB').onclick = openRadio;
   if (TV) $('radioB').style.display = 'none';   // TV dùng remote: chưa có Radio
   fetch(BASE + 'list.json?t=' + Math.floor(Date.now() / 600e3)).then(function (r) { return r.json(); }).then(function (d) {

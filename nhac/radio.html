@@ -157,10 +157,13 @@ body.car #rclose{display:none}
 .wx .say b{color:#FFD38A}
 .wx .wxx{margin-left:auto;font-size:12px;background:#0003;border-radius:10px;padding:3px 9px;cursor:pointer}
 body.car .wx{left:auto;right:30px;width:440px}
+.stn small{font-size:.8em;color:#8ff0b4;font-weight:700}
+.fm{min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:430px){.lis[style=""] ~ .fmn,.top:has(.lis:not([style*="none"])) .fmn{display:none}}
 </style></head><body>
 <div id="app">
  <div class="blob b1"></div><div class="blob b2"></div><div id="stars"></div>
- <div class="z top"><div class="onair"><i></i>ON AIR</div><div class="fm">FM <b id="fq">99.9</b> · Tổng Tài</div><div class="lis" id="lis" style="display:none"><i></i><span id="lisn"></span></div><button class="rclose" id="rclose" aria-label="Đóng Radio">✕</button></div>
+ <div class="z top"><div class="onair"><i></i>ON AIR</div><div class="fm">FM <b id="fq">99.9</b><span class="fmn"> · Tổng Tài</span></div><div class="lis" id="lis" style="display:none"><i></i><span id="lisn"></span></div><button class="rclose" id="rclose" aria-label="Đóng Radio">✕</button></div>
  <div class="z prog"><div><div class="pt" id="pt">Chương trình sáng · 6–11 giờ</div><div class="pn" id="pn">☕ Cà phê với tổng tài</div></div>
   <div class="seg hidecar" id="tod"><span data-v="d" class="on">Sáng</span><span data-v="n">Tối</span></div></div>
  <div class="z stage" id="stage">
@@ -213,7 +216,7 @@ var drag=false,x0=0,c0=0,moved=0;
 $('tuner').addEventListener('pointerdown',function(e){drag=true;moved=0;x0=e.clientX;c0=cur;try{this.setPointerCapture(e.pointerId)}catch(_){}});
 $('tuner').addEventListener('pointermove',function(e){if(!drag)return;moved=Math.abs(e.clientX-x0);cur=Math.max(MIN,Math.min(MAX,c0-(e.clientX-x0)/(10*PX)));var on=place();$('static').classList.toggle('on',!on);noise(!on);});
 function release(){if(!drag)return;drag=false;var best=STN.reduce(function(a,s){return Math.abs(s.f-cur)<Math.abs(a.f-cur)?s:a});
- animTo(best.f,function(){$('static').classList.remove('on');noise(false);if(best!==station){station=best;try{localStorage.setItem('radio.f',best.f)}catch(e){}showStation();goNext(true);}});}
+ animTo(best.f,function(){$('static').classList.remove('on');noise(false);if(best!==station){station=best;try{localStorage.setItem('radio.f',best.f)}catch(e){}showStation();goNext(true);setTimeout(function(){P.liveNow()},1500);}});}
 $('tuner').addEventListener('pointerup',release);$('tuner').addEventListener('pointercancel',release);
 function animTo(f,cb){var a=cur,t0=performance.now();(function st(t){var p=Math.min(1,(t-t0)/450),e=1-Math.pow(1-p,3);cur=a+(f-a)*e;place();if(p<1)requestAnimationFrame(st);else cb&&cb();})(t0);}
 // chọn bài theo đài, không lặp 4 bài gần nhất
@@ -254,7 +257,7 @@ var lastRx=null;
 setInterval(function(){if(!window.__open||document.hidden||!P)return;P.refreshRx(function(rx){var s=P.idx();if(lastRx&&lastRx.s===s){var w=document.body.clientWidth,n=0;
  ['heart','cry','fire'].forEach(function(k){var dd=Math.min(4,(rx[k]||0)-(lastRx[k]||0));for(var j=0;j<dd&&n<6;j++,n++)(function(k,j){setTimeout(function(){fly(EM[k],20+Math.random()*(Math.min(w,460)-60)+(w-Math.min(w,460))/2,innerHeight-120)},j*400+n*200)})(k,j);});}
  lastRx={s:s,heart:rx.heart||0,cry:rx.cry||0,fire:rx.fire||0};});
- var t=P.listeners();if(t){$('lisn').textContent='👥 '+t+' nghe hôm nay';$('lis').style.display='';}},20000);
+ },20000);
 // chương trình theo giờ
 function prog(){var h=new Date().getHours();return h>=5&&h<11?{t:'Chương trình sáng · 5–11 giờ',n:'☕ Cà phê với tổng tài',v:'d'}:h>=11&&h<18?{t:'Chương trình chiều · 11–18 giờ',n:'🌤 Chiều thư giãn',v:'d'}:h>=18&&h<21?{t:'Chương trình tối · 18–21 giờ',n:'🌆 Tối bên nhau',v:'n'}:{t:'Chương trình khuya · 21–5 giờ',n:'🌙 Đêm khuya tâm sự',v:'n'};}
 function tod(v){document.body.classList.toggle('night',v==='n');[].forEach.call($('tod').children,function(s){s.classList.toggle('on',s.dataset.v===v)});var p=prog();
@@ -290,7 +293,7 @@ if(/Tesla/i.test(navigator.userAgent))car(true);
 $('rclose').onclick=function(){P.closeRadio()};
 $('rtv').onclick=function(){var u=/tongtaitv\.com$/.test(location.hostname)?'https://tongtaitv.com/app/':'../app/';try{top.location.href=u}catch(e){location.href=u}};
 addEventListener('resize',place);
-window.radioOpen=function(){window.__open=true;place();onSong();meta();onPlay();paintSleep();var t=P.listeners();if(t){$('lisn').textContent='👥 '+t+' nghe hôm nay';$('lis').style.display='';}
+window.radioOpen=function(){window.__open=true;place();onSong();meta();onPlay();paintSleep();try{radioLive(P.live())}catch(e){}setTimeout(function(){P.liveNow()},800);
  if(P.au.paused){if(station.t&&station.t.indexOf((P.songs()[P.idx()]||{}).title)<0)goNext(true);else P.au.play().catch(function(){});}};
 window.radioClose=function(){window.__open=false;$('chat').classList.remove('on');};
 window.radioSong=function(){onSong();meta();};window.radioPlay=onPlay;
@@ -328,6 +331,10 @@ window.radioEnded=function(){played++;if(played%2===0){var turn=Math.floor(playe
  if(turn%2===0&&WX){goNext(true);setTimeout(showWx,1500);}else if(JOKES.length)joke();else goNext(true);wxGet(function(){});}else goNext(true);return true;};
 // 2.51.8 (số 5): màn hình khóa ghi tên đài; nút ⏭ ⏮ (màn hình khóa, tai nghe, xe) qua bài trong cùng đài
 function meta(){try{P.meta(station.n.replace(/^\S+\s/,''),'📻 Radio Tổng Tài · FM '+station.f.toFixed(1));}catch(e){}}
-window.radioNext=function(){goNext(true)};window.radioPrev=goPrev;
+window.radioNext=function(){goNext(true)};
+// 2.51.9: số người đang nghe Radio, và từng đài
+window.radioSt=function(){return station.f.toFixed(1)};
+window.radioLive=function(j){if(!j)return;var r=j.r||0;if(r>0){$('lisn').textContent=r+' đang nghe';$('lis').style.display='';}else $('lis').style.display='none';
+ STN.forEach(function(s){var c=(j.st||{})[s.f.toFixed(1)]||0;s.el.innerHTML='';s.el.appendChild(document.createTextNode(s.n));if(c){var b=document.createElement('small');b.textContent=' · 🎧'+c;s.el.appendChild(b);}});};window.radioPrev=goPrev;
 draw();
 </script></body></html>

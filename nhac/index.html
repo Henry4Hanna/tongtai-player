@@ -262,6 +262,20 @@ input{-webkit-user-select:text;user-select:text}
 .rdw iframe{width:100%;height:100%;border:0;display:block;background:#07080c}
 body.rdopen .wrap,body.rdopen .rx,body.rdopen .flyl{visibility:hidden}
 .b.rdb svg{width:21px;height:21px}
+.lvw{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-top:8px}
+.live{display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 8px;border-radius:18px;background:rgba(15,42,26,.82);border:1px solid #2f8f55;color:#8ff0b4;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.ldot{position:relative;width:9px;height:9px;border-radius:50%;background:#3ddc84;flex:none}
+.ldot:after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid #3ddc84;animation:lping 1.6s ease-out infinite}
+@keyframes lping{from{transform:scale(.5);opacity:1}to{transform:scale(1.6);opacity:0}}
+.lav{display:flex}.lav i{width:20px;height:20px;border-radius:50%;margin-left:-7px;border:2px solid #0f2a1a;display:flex;align-items:center;justify-content:center;font-size:11px;font-style:normal}.lav i:first-child{margin-left:0}
+.ln{display:inline-block}.ln.bump{animation:lbump .5s}
+@keyframes lbump{40%{transform:translateY(-4px) scale(1.25);color:#fff}}
+.lsong{font-size:12.5px;color:#e6e0d4;text-shadow:0 1px 6px rgba(0,0,0,.8)}.lsong b{color:#FFD38A}
+.lvl .it{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:14.5px;cursor:pointer}
+.lvl .bar{flex:none;width:56px;height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}.lvl .bar i{display:block;height:100%;background:linear-gradient(90deg,#3ddc84,#8ff0b4)}
+.lvl .it b{margin-left:auto;color:#8ff0b4;font-size:13px;white-space:nowrap}.lvl .it.me{color:#FFD38A}
+.lvl .wh{font-size:12.5px;color:rgba(255,255,255,.5);margin-top:12px;line-height:1.5}
+@media (orientation:landscape) and (max-height:500px){.lvw{margin-top:4px}.lsong{display:none}.live{font-size:11.5px;padding:3px 9px 3px 7px}}
 </style>
 </head>
 <body>
@@ -273,6 +287,7 @@ body.rdopen .wrap,body.rdopen .rx,body.rdopen .flyl{visibility:hidden}
       <div class="kk" id="kk">NHẠC TỔNG TÀI · <span id="kn">BÀI 1 / 20</span><span id="sotd"> · 👑 BÀI HÔM NAY</span></div>
       <div class="trow"><div class="st" id="title">Đang tải…</div><button class="fav" id="fav" aria-label="Thích bài này" title="Thích bài này">🤍</button></div>
       <div class="gr" id="gr"></div>
+      <div class="lvw"><button class="live" id="live" style="display:none" aria-label="Người đang nghe"><span class="ldot"></span><span class="lav" id="lav"></span><span><span class="ln" id="lvn">1</span> <span id="lvt">người đang nghe</span></span></button><span class="lsong" id="lsong"></span></div>
     </div>
     <div class="clock"><b id="ck"></b><span id="cd"></span></div>
   </div>
@@ -305,6 +320,7 @@ body.rdopen .wrap,body.rdopen .rx,body.rdopen .flyl{visibility:hidden}
     <small>Tối đa 150 chữ · Không cần đăng nhập · Lời lẽ xấu sẽ tự ẩn</small>
   </div>
 </div>
+<div class="pan" id="pLive"><h2><span>🎧 Đang nghe lúc này</span><button data-x aria-label="Đóng">✕</button></h2><div class="lvl" id="lvl"></div></div>
 <div class="pan" id="pList"><h2><span>Danh sách bài · <span id="cnt"></span></span><button data-x aria-label="Đóng">✕</button></h2><div class="tabs"><button class="chip on" data-tab="all">Tất cả</button><button class="chip" data-tab="fav">❤️ Bài thích</button><button class="chip" data-tab="top">🔥 Nghe nhiều</button><button class="chip sw" id="favOnly">❤️ Chỉ nghe bài thích: Tắt</button></div><div class="list" id="list"></div></div>
 <div class="pan" id="pInfo"><h2><span id="iT">Bài hát</span><button data-x aria-label="Đóng">✕</button></h2>
   <div class="card"><h3>📖 TÓM TẮT</h3><p id="sum"></p></div>
@@ -539,6 +555,7 @@ body.rdopen .wrap,body.rdopen .rx,body.rdopen .flyl{visibility:hidden}
     } catch (e) {}
     if (play) au.play().catch(function () {});
     if (rdOn && rdWin() && rdWin().radioSong) rdWin().radioSong();
+    if (play) setTimeout(function () { lvSend(true); }, 1200);
   }
   var words = [], wTot = 1;
   (function loop() { if (!au.paused && !document.hidden) paintLyr(); requestAnimationFrame(loop); })();
@@ -913,13 +930,51 @@ body.rdopen .wrap,body.rdopen .rx,body.rdopen .flyl{visibility:hidden}
     q(); setInterval(function () { if (!document.hidden) q(); }, 10000);
   };
   document.head.appendChild(qs);
+  // 2.51.9: số người ĐANG nghe (báo về máy chủ ~90 giây/lần khi đang phát, dừng nhạc thì thôi tính)
+  var LV = { n: 0, songs: {}, st: {}, r: 0 }, lvSent = 0, lvShown = -1, lvToast = 0, LVA = ['🐶', '🐱', '🐼', '🦊', '🐰', '🐻', '🐨', '🐯'];
+  function lvSend(force) {
+    var u = cmBase(); if (!u || !songs[idx]) return; var now = Date.now();
+    if (!force && now - lvSent < 85e3) return; lvSent = now;
+    var st = ''; try { if (rdOn && rdWin() && rdWin().radioSt) st = rdWin().radioSt(); } catch (e) {}
+    fetch(u + '/nhac/on', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ d: devId(), s: slug(songs[idx]), st: st, p: au.paused ? 0 : 1 }) })
+      .then(function (r) { return r.json(); }).then(lvGot).catch(function () {});
+  }
+  function lvPull() { var u = cmBase(); if (u) fetch(u + '/nhac/on').then(function (r) { return r.json(); }).then(lvGot).catch(function () {}); }
+  function lvGot(j) {
+    if (!j || !j.ok) return; var was = LV.n; LV = j; var n = j.n || 0, b = $('live');
+    b.style.display = n > 0 ? '' : 'none'; $('lvt').textContent = 'người đang nghe';
+    var e = $('lvn'); e.textContent = n; if (lvShown >= 0 && n !== lvShown) { e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); }
+    if (lvShown >= 0 && n > was && Date.now() - lvToast > 60e3 && !rdOn) { lvToast = Date.now(); toast('🎧 Có người vừa vào nghe'); }
+    lvShown = n; var h = ''; for (var i = 0; i < Math.min(4, n); i++) h += '<i style="background:hsl(' + (i * 70 + 20) + ',55%,42%)">' + LVA[(i + n) % 8] + '</i>'; $('lav').innerHTML = h;
+    var sg = songs[idx], k = sg ? (j.songs || {})[slug(sg)] || 0 : 0, me = au.paused ? 0 : 1, o = k - me;
+    $('lsong').innerHTML = o > 0 ? '🎵 <b>' + o + '</b> người khác đang nghe bài này' : '';
+    if ($('pLive').classList.contains('open')) lvList();
+    var w = rdOn && rdWin(); if (w && w.radioLive) w.radioLive(j);
+  }
+  function lvList() {
+    var m = LV.songs || {}, ids = songs.map(function (s, i) { return i; }).filter(function (i) { return m[slug(songs[i])]; }).sort(function (a, b) { return m[slug(songs[b])] - m[slug(songs[a])]; }), mx = ids.length ? m[slug(songs[ids[0]])] : 1, box = $('lvl');
+    box.innerHTML = '';
+    ids.slice(0, 10).forEach(function (i) {
+      var e = document.createElement('div'); e.className = 'it' + (i === idx ? ' me' : ''); var c = m[slug(songs[i])];
+      e.innerHTML = '<span class="bar"><i style="width:' + Math.round(c / mx * 100) + '%"></i></span>'; var t = document.createElement('span'); t.textContent = songs[i].title + (i === idx ? ' · bạn' : ''); e.appendChild(t);
+      var b = document.createElement('b'); b.textContent = '🎧 ' + c; e.appendChild(b); e.onclick = function () { load(i, true); close(); }; box.appendChild(e);
+    });
+    if (!ids.length) box.innerHTML = '<div class="wh">Chưa có ai đang nghe.</div>';
+    var wh = document.createElement('div'); wh.className = 'wh'; wh.textContent = 'Chỉ đếm số người, không ghi tên ai. Ai tắt trang hoặc dừng nhạc quá 2 phút thì không tính nữa. Cập nhật khoảng 1 phút một lần.'; box.appendChild(wh);
+  }
+  $('live').onclick = function () { lvList(); open('pLive'); lvPull(); };
+  au.addEventListener('play', function () { lvSend(true); });
+  au.addEventListener('pause', function () { setTimeout(function () { if (au.paused) lvSend(true); }, 1500); });
+  setInterval(function () { if (!au.paused) lvSend(); else if (!document.hidden) lvPull(); }, 30e3);
+  window.addEventListener('pagehide', function () { var u = cmBase(); if (u && navigator.sendBeacon) try { navigator.sendBeacon(u + '/nhac/on', JSON.stringify({ d: devId(), p: 0 })); } catch (e) {} });
+  setTimeout(lvPull, 1500);
   // 2.51.8: Radio Tổng Tài — trang radio.html trong khung, điều khiển trình phát nhạc của trang này
   var rdOn = false, rdF = null;
   function rdWin() { try { return rdF && rdF.contentWindow; } catch (e) { return null; } }
   function rdPlay() { if (rdOn && rdWin() && rdWin().radioPlay) rdWin().radioPlay(); }
   window.NH = {
     au: au, YN: YN, songs: function () { return songs; }, idx: function () { return idx; }, load: load, songImg: songImg,
-    statsUrl: function () { return cmBase(); },
+    statsUrl: function () { return cmBase(); }, liveNow: function () { lvSend(true); }, live: function () { return LV; },
     meta: function (album, artist) { if (!('mediaSession' in navigator) || !songs[idx]) return; try { var im = songImg(idx), abs = im ? new URL(im, location.href).href : new URL('../app/icon.png', location.href).href; navigator.mediaSession.metadata = new MediaMetadata({ title: songs[idx].title, artist: artist, album: album, artwork: [{ src: abs, sizes: '512x512' }, { src: abs, sizes: '480x360' }] }); } catch (e) {} },
     listeners: function () { return LS && LS.today ? fmtN(LS.today) : ''; },
     react: function (k) { var b = $({ heart: 'rxHeart', cry: 'rxCry', fire: 'rxFire' }[k]); if (b && b.onclick) b.onclick.call(b); },

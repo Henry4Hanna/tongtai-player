@@ -471,6 +471,14 @@
     if (w.Log) w.Log.info('Mở app ' + w.APP_CONFIG.VERSION + ' · hồ sơ ' + w.Store.profileName());
     if (w.Season) w.Season.apply(true);
     cssFresh();
+    // 2.51.5: lấy danh sách kênh mới nhất (channels.json) ngay khi mở app; có thay đổi thì áp dụng, Trang chủ tải lại
+    try {
+      var n0 = (w.APP_CONFIG.CHANNELS || []).length + (w.APP_CONFIG.ANIME_CHANNELS || []).length + (w.APP_CONFIG.MOVIE_CHANNELS || []).length;
+      if (w.Api && w.Api.refreshShared) w.Api.refreshShared().then(function () {
+        var C2 = w.APP_CONFIG, n1 = (C2.CHANNELS || []).length + (C2.ANIME_CHANNELS || []).length + (C2.MOVIE_CHANNELS || []).length;
+        if (n1 !== n0 && w.Screens && w.Screens.current) { var cv = w.Screens.current(); if (cv && (cv.name === 'home' || cv.name === 'chans') && w.Screens.goTab) w.Screens.goTab(cv.name === 'chans' ? 'chans' : 'home'); }
+      });
+    } catch (e) { /* bỏ qua */ }
     bootWatch();
     w.Screens.init();
     if (w.Sync) w.Sync.init();

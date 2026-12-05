@@ -449,7 +449,7 @@
     else if (host) url = host + (host.slice(-1) === '/' ? '' : '/') + 'channels.json';
     else if (/^https?:/.test(w.location.protocol) && !w.AndroidApp) url = '../channels.json';   // bản trình duyệt trên GitHub Pages
     if (!url) { sharedP = Promise.resolve(saved ? saved.map : {}); return sharedP; }
-    if (saved && Date.now() - saved.t < 10 * 60e3) { sharedP = Promise.resolve(saved.map); return sharedP; }   // 2.50.3: 10 phút (trước 3 giờ) để kênh mới thêm hiện ngay
+    if (saved && Date.now() - saved.t < 10 * 60e3) { if (saved.list) w.__ttShared = saved; sharedP = Promise.resolve(saved.map); return sharedP; }   // 2.50.3: 10 phút (trước 3 giờ) để kênh mới thêm hiện ngay
     sharedP = new Promise(function (resolve) {
       var x = new XMLHttpRequest();
       x.open('GET', url + (url.indexOf('?') < 0 ? '?' : '&') + 't=' + Math.floor(Date.now() / 3600e3));
@@ -468,7 +468,15 @@
         } catch (e) { map = saved ? saved.map : {}; list = saved && saved.list; }
         if (x.status === 200) {
           var changed = JSON.stringify(list || null) !== JSON.stringify((saved && saved.list) || null);
-          Store.keep('shared', { t: Date.now(), map: map, list: list || null, policy: policy });
+          var shv = { t: Date.now(), map: map, list: list || null, policy: policy };
+          w.__ttShared = shv;   // 2.51.5: giữ trong bộ nhớ, để máy đầy bộ nhớ lưu (iPhone) vẫn dùng danh sách kênh mới nhất
+          Store.keep('shared', shv);
+          var ok2 = Store.keep('shared');
+          if (!ok2 || JSON.stringify(ok2.list || null) !== JSON.stringify(list || null)) {   // lưu không được: bộ nhớ đầy -> xóa bộ đệm phim (tải lại được) rồi lưu lại
+            try { w.localStorage.removeItem('tt.cache'); } catch (e3) { /* bỏ qua */ }
+            Store.keep('shared', shv);
+            if (w.Log) w.Log.err('Bộ nhớ trình duyệt đầy: đã xóa bộ đệm phim để lưu danh sách kênh');
+          }
           if (changed && w.Settings && w.Settings.apply) { try { w.Settings.apply(); } catch (e2) { /* bỏ qua */ } }
         }
         resolve(map);

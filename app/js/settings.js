@@ -52,7 +52,7 @@
       seen[k] = 1;
       out.push({ name: c.name, id: c.id, tag: c.tag, type: ov[c.name] || def, extra: !!extra });
     }
-    var sh = null; try { sh = w.Store.keep('shared'); } catch (e) { /* bỏ qua */ }
+    var sh = w.__ttShared || null; try { if (!sh) sh = w.Store.keep('shared'); } catch (e) { /* bỏ qua */ }
     if (sh && sh.list && sh.list.length) {   // danh sách kênh trong channels.json (trang quản trị) thay cho config.js
       sh.list.forEach(function (c) { if (c && c.name && c.on !== false) add(c, c.type || 'drama'); });
     } else {

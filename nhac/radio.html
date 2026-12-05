@@ -134,6 +134,27 @@ body.car #rclose{display:none}
 .disc .shine{pointer-events:none}
 .rin{padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:calc(30px + env(safe-area-inset-bottom))}
 .cb,.rx,.chip{font-family:inherit}
+.wx{position:fixed;z-index:35;max-width:436px;margin:0 auto;bottom:calc(22px + env(safe-area-inset-bottom));left:12px;right:12px;bottom:22px;border-radius:24px;padding:16px;overflow:hidden;background:linear-gradient(160deg,#2a3f66,#16213a);box-shadow:0 16px 40px #000c,inset 0 0 0 1px #ffffff1f;transform:translateY(130%);transition:transform .6s cubic-bezier(.2,.9,.3,1.15)}
+.wx.on{transform:none}
+.wx.sun{background:linear-gradient(160deg,#ffb347,#c8622a)}
+.wx.cold{background:linear-gradient(160deg,#5a7fb0,#22324f)}
+.wx.hot{background:linear-gradient(160deg,#ff7a3c,#b3261e)}
+.wxh{display:flex;white-space:nowrap;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.08em;opacity:.85}
+.wxm{display:flex;align-items:center;gap:14px;margin-top:8px}
+.wx .ic{position:relative;width:64px;height:64px;flex:none}
+.wx .cloud{position:absolute;left:6px;top:14px;width:52px;height:24px;border-radius:14px;background:#e8eef8}
+.wx .cloud:before{content:"";position:absolute;left:10px;top:-14px;width:28px;height:28px;border-radius:50%;background:#e8eef8}
+.wx .drop{position:absolute;top:40px;width:3px;height:10px;border-radius:2px;background:#8fc6ff;animation:wrain 1s linear infinite}
+@keyframes wrain{from{transform:translateY(-6px);opacity:0}30%{opacity:1}to{transform:translateY(14px);opacity:0}}
+.wx .sunb{position:absolute;inset:10px;border-radius:50%;background:radial-gradient(#fff6a8,#ffcf3a);box-shadow:0 0 24px #ffd84a;animation:wpulse 2.4s ease-in-out infinite}
+@keyframes wpulse{50%{transform:scale(1.1)}}
+.wx .snow{position:absolute;top:40px;font-size:11px;animation:wrain 1.8s linear infinite}
+.wx .tmp{font-size:44px;font-weight:800;line-height:1}
+.wx .tmp small{display:block;font-size:13px;font-weight:600;opacity:.85;margin-top:4px}
+.wx .say{margin-top:12px;font-size:15px;line-height:1.45;background:#00000026;border-radius:14px;padding:10px 12px}
+.wx .say b{color:#FFD38A}
+.wx .wxx{margin-left:auto;font-size:12px;background:#0003;border-radius:10px;padding:3px 9px;cursor:pointer}
+body.car .wx{left:auto;right:30px;width:440px}
 </style></head><body>
 <div id="app">
  <div class="blob b1"></div><div class="blob b2"></div><div id="stars"></div>
@@ -157,6 +178,8 @@ body.car #rclose{display:none}
   <div class="note">Cứ 2 bài có một chuyện vui tổng tài · vuốt thanh tần số để đổi đài</div></div>
  <div class="back" id="back">✕ Thoát giao diện xe</div>
 </div>
+<div class="wx" id="wx"><div class="wxh">🌦 THỜI TIẾT TỔNG TÀI · <span id="wcity"></span><span class="wxx" id="wxx">✕</span></div>
+<div class="wxm"><div class="ic" id="wic"></div><div class="tmp" id="wtp"></div></div><div class="say" id="wsay"></div></div>
 <div id="chat"><div class="cbox"><div class="chd"><div class="av">👑</div><div><b>Tổng tài</b><small id="cst">đang nhập…</small></div><div class="x" id="cx">Đóng</div></div><div id="msgs"></div></div></div>
 <script>
 var P=null;try{P=parent.NH}catch(e){}
@@ -214,7 +237,6 @@ function onPlay(){var p=!P.au.paused;$('stage').classList.toggle('spin',p);$('pl
 $('next').onclick=function(){goNext(true)};$('prev').onclick=goPrev;
 $('play').onclick=function(){if(P.au.paused)P.au.play().catch(function(){});else P.au.pause();};
 // hết bài: cứ 2 bài thì kể một chuyện vui rồi sang bài
-window.radioEnded=function(){played++;if(played%2===0&&JOKES.length){joke();}else goNext(true);return true;};
 // sóng nhạc
 var cv=$('wave'),cx=cv.getContext('2d'),N=48,h=[],tt=0;for(var i=0;i<N;i++)h.push(0);
 function draw(){if(document.hidden||!window.__open){requestAnimationFrame(draw);return;}var w=cv.clientWidth,H=cv.clientHeight,r=devicePixelRatio||1;if(cv.width!==Math.round(w*r)){cv.width=Math.round(w*r);cv.height=Math.round(H*r);}cx.setTransform(r,0,0,r,0,0);cx.clearRect(0,0,w,H);tt+=0.06;
@@ -265,9 +287,44 @@ $('car').onclick=function(){car(true)};$('back').onclick=function(){car(false)};
 if(/Tesla/i.test(navigator.userAgent))car(true);
 $('rclose').onclick=function(){P.closeRadio()};
 addEventListener('resize',place);
-window.radioOpen=function(){window.__open=true;place();onSong();onPlay();paintSleep();var t=P.listeners();if(t){$('lisn').textContent='👥 '+t+' nghe hôm nay';$('lis').style.display='';}
+window.radioOpen=function(){window.__open=true;place();onSong();meta();onPlay();paintSleep();var t=P.listeners();if(t){$('lisn').textContent='👥 '+t+' nghe hôm nay';$('lis').style.display='';}
  if(P.au.paused){if(station.t&&station.t.indexOf((P.songs()[P.idx()]||{}).title)<0)goNext(true);else P.au.play().catch(function(){});}};
 window.radioClose=function(){window.__open=false;$('chat').classList.remove('on');};
-window.radioSong=onSong;window.radioPlay=onPlay;
+window.radioSong=function(){onSong();meta();};window.radioPlay=onPlay;
+
+// 2.51.8 (số 7): thời tiết tổng tài — xen kẽ với chuyện vui giữa các bài
+var WX=null,wxAt=0,wxN=0;
+function wxGet(cb){if(WX&&Date.now()-wxAt<30*60e3)return cb(WX);var u=P.statsUrl&&P.statsUrl();if(!u)return cb(null);
+ fetch(u+'/wx').then(function(r){return r.json()}).then(function(j){if(j&&j.ok&&j.now){WX=j;wxAt=Date.now();}cb(WX);}).catch(function(){cb(null)});}
+function wxKind(c,t){if(c>=95)return 'storm';if(c>=71&&c<=77||c===85||c===86)return 'snow';if(c>=51&&c<=67||c>=80&&c<=82)return 'rain';if(c===45||c===48)return 'fog';if(t>=32)return 'hot';if(t<=12)return 'cold';if(c<=1)return 'sun';return 'cloud';}
+var WL={storm:['Có giông. <b>Ở yên trong nhà, mọi chuyện ngoài kia để anh lo.</b>','Trời giông bão. <b>Sợ sấm thì cứ gọi anh, anh nghe máy ngay.</b>'],
+ rain:['Ngoài trời đang mưa. <b>Mang dù theo, ướt một sợi tóc anh cũng không vui.</b>','Mưa thế này mà em định ra ngoài? <b>Ở nhà, anh cho người mang trà sữa tới.</b>'],
+ snow:['Có tuyết rơi. <b>Đội nón, quàng khăn, đi chậm thôi.</b>','Tuyết rơi đẹp nhưng lạnh. <b>Tay em để vào túi áo anh.</b>'],
+ fog:['Sương mù dày. <b>Lái xe chậm thôi, anh chờ được.</b>','Sương mù thế này, <b>bật đèn xe lên, đừng vội.</b>'],
+ hot:['Trời nóng quá. <b>Uống nước đi, đừng để anh phải nhắc lần hai.</b>','Nóng thế này, <b>anh đã bật máy lạnh trong xe chờ em.</b>'],
+ cold:['Trời lạnh. <b>Mặc áo khoác vào, anh không muốn thấy em run.</b>','Lạnh thế này, <b>uống ly gì nóng đi, anh mời.</b>'],
+ sun:['Nắng đẹp. <b>Đi dạo đi, cả thành phố là của em.</b>','Trời đẹp thế này, <b>anh hủy cuộc họp để đi cùng em.</b>'],
+ cloud:['Trời nhiều mây. <b>Không có nắng thì đã có anh.</b>','Trời âm u. <b>Nghe nhạc với anh thêm chút nữa.</b>']};
+var WD={storm:'Giông',rain:'Mưa',snow:'Tuyết',fog:'Sương mù',hot:'Nắng nóng',cold:'Trời lạnh',sun:'Trời quang',cloud:'Nhiều mây'};
+function deg(c){return WX&&WX.f?Math.round(c*9/5+32)+'°F':Math.round(c)+'°';}
+function wxIcon(k){var h='',i;if(k==='rain'||k==='storm'){h='<div class="cloud"></div>';for(i=0;i<4;i++)h+='<div class="drop" style="left:'+(14+i*10)+'px;animation-delay:'+(i*.25)+'s"></div>';}
+ else if(k==='snow'||k==='cold'){h='<div class="cloud"></div>';for(i=0;i<4;i++)h+='<div class="snow" style="left:'+(12+i*11)+'px;animation-delay:'+(i*.4)+'s">❄</div>';}
+ else if(k==='cloud'||k==='fog')h='<div class="cloud" style="top:20px"></div>';
+ else h='<div class="sunb"></div>'+(k==='hot'?'<div style="position:absolute;inset:0;border-radius:50%;box-shadow:0 0 30px 8px #ff5a2a88"></div>':'');return h;}
+var wxT=null;
+function showWx(){var w=WX;if(!w)return false;var hr=new Date().getHours(),tom=hr>=17&&w.days&&w.days[1],dd=tom?w.days[1]:(w.days&&w.days[0]),
+ c=tom?dd.c:w.now.c,t=tom?dd.mx:w.now.t,k=wxKind(c,t),x=$('wx');
+ x.className='wx '+({sun:'sun',hot:'hot',cold:'cold',snow:'cold'}[k]||'');$('wcity').textContent=(tom?'Ngày mai':'Bây giờ')+(w.city?' · '+w.city:'');
+ $('wic').innerHTML=wxIcon(k);
+ $('wtp').innerHTML=deg(t)+'<small>'+WD[k]+(dd?' · '+deg(dd.mn)+' – '+deg(dd.mx):'')+(dd&&dd.p>=30?' · mưa '+dd.p+'%':'')+'</small>';
+ $('wsay').innerHTML='👑 '+(tom?'Ngày mai: ':'')+WL[k][wxN++%2];void x.offsetWidth;x.classList.add('on');
+ clearTimeout(wxT);wxT=setTimeout(function(){x.classList.remove('on')},11000);return true;}
+$('wxx').onclick=function(){clearTimeout(wxT);$('wx').classList.remove('on')};
+wxGet(function(){});
+window.radioEnded=function(){played++;if(played%2===0){var turn=Math.floor(played/2);
+ if(turn%2===0&&WX){goNext(true);setTimeout(showWx,1500);}else if(JOKES.length)joke();else goNext(true);wxGet(function(){});}else goNext(true);return true;};
+// 2.51.8 (số 5): màn hình khóa ghi tên đài; nút ⏭ ⏮ (màn hình khóa, tai nghe, xe) qua bài trong cùng đài
+function meta(){try{P.meta(station.n.replace(/^\S+\s/,''),'📻 Radio Tổng Tài · FM '+station.f.toFixed(1));}catch(e){}}
+window.radioNext=function(){goNext(true)};window.radioPrev=goPrev;
 draw();
 </script></body></html>

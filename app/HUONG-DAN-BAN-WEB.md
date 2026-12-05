@@ -324,6 +324,7 @@ Lỗi Google “Access blocked … has not completed the Google verification pro
 - **Bản 2.38.1:** điện thoại có **phim thu nhỏ**: đang xem bấm nút **⌄** (cạnh ✕ Đóng) hoặc vuốt xuống. Phim thu vào góc, vẫn chạy khi lướt app. Chạm để phóng to, kéo để dời góc, ✕ để tắt.
 - **Bản 2.38.3:** trang Nhạc kiểu karaoke: câu đang hát ở giữa màn hình giờ **màu vàng** như logo (trước là chữ trắng).
 - **Bản 2.38.4:** màn hình chờ nét hơn (ảnh bìa lớn nhất), sửa chiếc lá trên logo có lúc hiện to, bỏ báo lỗi webapis.js. Bản Samsung đổi mã gói thành **TongTaiTV2** (`config.xml`).
+- **Bản 2.51.8:** Điện thoại: bên trái logo có nút 📻 Radio Tổng Tài và 🎵 Nhạc Tổng Tài (mở nhac.tongtaitv.com). Trang Nhạc có Radio Tổng Tài: dò đài theo tâm trạng, chuyện vui và thời tiết tổng tài giữa các bài, màn hình khóa ghi tên đài.
 - **Bản 2.51.7:** Bảng Tóm tắt (nút ⓘ) trên máy tính và xe Tesla: khung gọn giữa màn hình, thấy hết không cần cuộn; ảnh phim bên trái, 3 nút Xem phim · Danh sách · Chia sẻ một hàng, 5 phim tương tự ở dưới, nút ✕ để đóng.
 - **Bản 2.51.6:** Trang phim (điện thoại, máy tính): các nút phụ gọn thành lưới ô đều nhau, icon trên chữ dưới (Danh sách, Thích, Không thích, Đã xem, Bình luận, Thẻ chia sẻ, Gửi cho, Thích kênh); nút đang bật viền vàng. TV giữ như cũ.
 - **Bản 2.51.5:** Sửa lỗi thiếu kênh (ví dụ 47 thay vì 60): mở app là lấy ngay danh sách kênh mới nhất từ trang quản trị; máy đầy bộ nhớ trình duyệt thì tự dọn bộ đệm phim để lưu danh sách kênh.

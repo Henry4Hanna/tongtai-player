@@ -2379,7 +2379,7 @@ html.elder.mobile #pl-btns .plb.big.wide { min-width: 72px; padding: 0 12px; }
 html.elder #pl-ui .pl-track { margin: 0 26px; }
 html.elder.mobile #pl-ui .pl-track { margin: 0 18px; }
 /* 2.47.6: số BUILD của file giao diện (app so với config.js; khác thì tự tải lại) — đổi mỗi bản */
-:root { --tt-build: 213; }
+:root { --tt-build: 214; }
 /* 2.47.9: nút xe 🚗 kế bên Sáng/Tối */
 .mobile .mcarbtn { right: 48px !important; }
 .carbtn svg { width: 60%; height: 60%; }
@@ -2655,3 +2655,8 @@ html .sumov.on .sumsh.wide.wide { transform: translate(-50%, -50%); opacity: 1; 
 .sumsh.wide .sumsct { font-size: .72em; line-height: 1.3; max-height: 2.6em; overflow: hidden; margin-top: .3em; }
 .sumx { position: absolute; top: .8em; right: .9em; width: 2em; height: 2em; border-radius: 50%; background: #2A3040; display: flex; align-items: center; justify-content: center; font-size: .95em; cursor: pointer; color: #cfd3db; }
 .sumov.on:has(.sumsh.wide) { background: rgba(0,0,0,.72); }
+
+/* 2.51.8: điện thoại — nút 📻 Radio và 🎵 Nhạc Tổng Tài bên trái logo (đối xứng nút xe và Sáng/Tối bên phải) */
+.mobile .mthbtn.mlbtn { right: auto !important; }
+.mobile .mradbtn { left: 16px; }
+.mobile .mnhacbtn { left: 48px; }

@@ -872,8 +872,8 @@ body.rdopen .wrap,body.rdopen .rx,body.rdopen .flyl{visibility:hidden}
     if (k === 13 && outro) { e.preventDefault(); $('lyr').onclick(); }
   });
   if ('mediaSession' in navigator) try {
-    navigator.mediaSession.setActionHandler('nexttrack', function () { $('next').onclick(); });
-    navigator.mediaSession.setActionHandler('previoustrack', function () { back(); });
+    navigator.mediaSession.setActionHandler('nexttrack', function () { if (rdOn && rdWin() && rdWin().radioNext) return rdWin().radioNext(); $('next').onclick(); });
+    navigator.mediaSession.setActionHandler('previoustrack', function () { if (rdOn && rdWin() && rdWin().radioPrev) return rdWin().radioPrev(); back(); });
     navigator.mediaSession.setActionHandler('play', function () { au.play().catch(function () {}); });
     navigator.mediaSession.setActionHandler('pause', function () { au.pause(); });
     navigator.mediaSession.setActionHandler('seekto', function (d) { if (d && d.seekTime != null) au.currentTime = d.seekTime; });
@@ -919,6 +919,8 @@ body.rdopen .wrap,body.rdopen .rx,body.rdopen .flyl{visibility:hidden}
   function rdPlay() { if (rdOn && rdWin() && rdWin().radioPlay) rdWin().radioPlay(); }
   window.NH = {
     au: au, YN: YN, songs: function () { return songs; }, idx: function () { return idx; }, load: load, songImg: songImg,
+    statsUrl: function () { return cmBase(); },
+    meta: function (album, artist) { if (!('mediaSession' in navigator) || !songs[idx]) return; try { var im = songImg(idx), abs = im ? new URL(im, location.href).href : new URL('../app/icon.png', location.href).href; navigator.mediaSession.metadata = new MediaMetadata({ title: songs[idx].title, artist: artist, album: album, artwork: [{ src: abs, sizes: '512x512' }, { src: abs, sizes: '480x360' }] }); } catch (e) {} },
     listeners: function () { return LS && LS.today ? fmtN(LS.today) : ''; },
     react: function (k) { var b = $({ heart: 'rxHeart', cry: 'rxCry', fire: 'rxFire' }[k]); if (b && b.onclick) b.onclick.call(b); },
     refreshRx: function (cb) { var u = cmBase(), sg = songs[idx]; if (!u || !sg) return; fetch(u + '/nhac/c?s=' + encodeURIComponent(slug(sg))).then(function (r) { return r.json(); }).then(function (j) { if (j && j.ok && j.rx) { if (CM.s === slug(sg)) { CM.rx = j.rx; paintRx(); } cb(j.rx); } }).catch(function () {}); },

@@ -6632,6 +6632,17 @@
         mc.onclick = function (e) { e.stopPropagation(); openCar(); };
         lg.parentNode.insertBefore(mc, mb);
       }
+      // 2.51.8: bên trái logo — 📻 Radio Tổng Tài và 🎵 trang Nhạc Tổng Tài (nhac.tongtaitv.com)
+      if (!w.tizen && !w.AndroidApp) {
+        var nh = /tongtaitv\.com$/.test(location.hostname) ? 'https://nhac.tongtaitv.com/' : '../nhac/';
+        var rIco = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8l10-5"/><circle cx="8.5" cy="14" r="2.5"/><path d="M14 12.5h4M14 15.5h4"/></svg>';
+        var nIco = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
+        [['mradbtn', rIco, 'Radio Tổng Tài', nh + '?radio=1'], ['mnhacbtn', nIco, 'Nhạc Tổng Tài', nh]].forEach(function (x) {
+          var b = el('div', 'mthbtn mlbtn ' + x[0]); b.id = x[0]; b.innerHTML = x[1]; b.title = x[2];
+          b.onclick = function (e) { e.stopPropagation(); try { w.open(x[3], '_blank'); } catch (er) { location.href = x[3]; } };
+          lg.parentNode.insertBefore(b, lg);
+        });
+      }
     }, 0);
     paintWho();
     Nav.roots = function () {

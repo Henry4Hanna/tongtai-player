@@ -114,15 +114,15 @@ body.night .tuner{background:linear-gradient(#15122a,#0a0918)}
 #dim{position:fixed;inset:0;z-index:30;background:#000;opacity:0;pointer-events:none;transition:opacity 1s}
 .tmr{text-align:center;font-size:13px;color:var(--a);margin-top:8px;min-height:18px}
 /* Tesla */
-body.car #app{max-width:1100px;display:grid;grid-template-columns:330px 1fr;column-gap:30px;align-items:start;padding:24px 34px}
+body.car #app{max-width:1100px;display:grid;grid-template-columns:360px 1fr;column-gap:30px;align-items:start;padding:24px 34px}
 body.car .top,body.car .prog{grid-column:1/-1}
 body.car .top{padding-right:250px}
 body.car .stage{grid-row:span 4;height:330px}
 body.car .vinyl{width:300px;height:300px}body.car .disc .lbl{inset:82px}
 body.car .title{font-size:34px;text-align:left;margin-top:30px}
 body.car .quote{text-align:left;font-size:22px;margin:10px 0}
-body.car .ctl{justify-content:flex-start}
-body.car .cb{width:86px;height:86px;font-size:32px}body.car .cb.big{width:104px;height:104px;font-size:40px}
+body.car .ctl{justify-content:flex-start;gap:12px}
+body.car .cb{width:72px;height:72px;font-size:28px}body.car .cb.big{width:104px;height:104px;font-size:40px}
 body.car .tuner{height:110px}body.car .stn{font-size:17px}
 body.car .hidecar{display:none}
 .back{display:none}
@@ -130,9 +130,8 @@ body.car .back{display:block;position:fixed;right:20px;top:16px;z-index:20;paddi
 .note{font-size:12px;color:#777c88;text-align:center;margin-top:20px;line-height:1.5}
 #rclose{margin-left:8px;flex:none;width:34px;height:34px;border-radius:50%;background:#ffffff18;border:none;color:#fff;font-size:15px;cursor:pointer}
 body.car #rclose{display:none}
-.rtv{margin-left:8px;flex:none;width:34px;height:34px;border-radius:50%;background:#ffffff18;border:none;color:var(--a);display:flex;align-items:center;justify-content:center;cursor:pointer}.rtv svg{width:19px;height:19px}
-.lis[style*="none"]+.rtv{margin-left:auto}
-body.car .rtv{width:52px;height:52px;margin-right:230px}body.car .rtv svg{width:28px;height:28px}
+.cb.rtv{color:var(--a)}.cb.rtv svg{width:24px;height:24px}body.car .cb.rtv svg{width:34px;height:34px}
+.lis{margin-right:0}#rclose{margin-left:8px}.lis[style*="none"]+#rclose{margin-left:auto}
 .lbl{background-size:cover;background-position:center}.lbl.im{font-size:0}
 .disc .shine{pointer-events:none}
 .rin{padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:calc(30px + env(safe-area-inset-bottom))}
@@ -161,7 +160,7 @@ body.car .wx{left:auto;right:30px;width:440px}
 </style></head><body>
 <div id="app">
  <div class="blob b1"></div><div class="blob b2"></div><div id="stars"></div>
- <div class="z top"><div class="onair"><i></i>ON AIR</div><div class="fm">FM <b id="fq">99.9</b> · Tổng Tài</div><div class="lis" id="lis" style="display:none"><i></i><span id="lisn"></span></div><button class="rtv" id="rtv" aria-label="Về Tổng Tài TV" title="Về Tổng Tài TV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 21h8M8 2l4 4 4-4"/><path d="M10.5 10v4l3.5-2z" fill="currentColor"/></svg></button><button class="rclose" id="rclose" aria-label="Đóng Radio">✕</button></div>
+ <div class="z top"><div class="onair"><i></i>ON AIR</div><div class="fm">FM <b id="fq">99.9</b> · Tổng Tài</div><div class="lis" id="lis" style="display:none"><i></i><span id="lisn"></span></div><button class="rclose" id="rclose" aria-label="Đóng Radio">✕</button></div>
  <div class="z prog"><div><div class="pt" id="pt">Chương trình sáng · 6–11 giờ</div><div class="pn" id="pn">☕ Cà phê với tổng tài</div></div>
   <div class="seg hidecar" id="tod"><span data-v="d" class="on">Sáng</span><span data-v="n">Tối</span></div></div>
  <div class="z stage" id="stage">
@@ -172,7 +171,7 @@ body.car .wx{left:auto;right:30px;width:440px}
  <canvas class="z" id="wave"></canvas>
  <div class="z tuner" id="tuner"><div class="scale" id="scale"></div><div class="needle"></div><div class="static" id="static"></div></div>
  <div class="z thint">↔ Vuốt để dò đài</div>
- <div class="z ctl"><button class="cb" id="prev">⏮</button><button class="cb big" id="play">▶</button><button class="cb" id="next">⏭</button></div>
+ <div class="z ctl"><button class="cb" id="prev">⏮</button><button class="cb big" id="play">▶</button><button class="cb" id="next">⏭</button><button class="cb rtv" id="rtv" aria-label="Về Tổng Tài TV" title="Về Tổng Tài TV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 21h8M8 2l4 4 4-4"/><path d="M10.5 10v4l3.5-2z" fill="currentColor"/></svg></button></div>
  <div class="z row"><button class="rx" data-e="❤️" data-k="heart">❤️</button><button class="rx" data-e="😭" data-k="cry">😭</button><button class="rx" data-e="🔥" data-k="fire">🔥</button></div>
  <div class="z hidecar"><div class="sec">Kiểu máy phát</div><div class="opts" id="look"><div class="chip on" data-v="v">💿 Đĩa than</div><div class="chip" data-v="c">📼 Cassette</div></div>
   <div class="sec">Hẹn giờ tắt đài</div><div class="opts" id="sleep"><div class="chip" data-v="15">15 phút</div><div class="chip" data-v="30">30 phút</div><div class="chip" data-v="60">60 phút</div><div class="chip" data-v="0">Không hẹn</div></div>

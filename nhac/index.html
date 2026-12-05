@@ -257,6 +257,11 @@ input{-webkit-user-select:text;user-select:text}
   .b{width:42px;height:42px}.b.play{width:56px;height:56px}.ctl{gap:10px}
 }
 @media (prefers-reduced-motion:reduce){.eq rect{animation:none}.disc,.disc.on,body.playing .bg{animation:none}.st .ch{animation:none}.quote p.in{animation:none}}
+.rdw{position:fixed;inset:0;z-index:12;opacity:0;pointer-events:none;transform:scale(1.03);transition:opacity .35s,transform .35s;background:#07080c}
+.rdw.open{opacity:1;pointer-events:auto;transform:none}
+.rdw iframe{width:100%;height:100%;border:0;display:block;background:#07080c}
+body.rdopen .wrap,body.rdopen .rx,body.rdopen .flyl{visibility:hidden}
+.b.rdb svg{width:21px;height:21px}
 </style>
 </head>
 <body>
@@ -280,6 +285,7 @@ input{-webkit-user-select:text;user-select:text}
     <button class="b" id="next" aria-label="Bài sau" title="Bài sau"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM5 5l10 7-10 7z"/></svg></button>
     <button class="b" id="info" aria-label="Tóm tắt và ý nghĩa" title="Tóm tắt · Ý nghĩa"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2zm0-8h-2V7h2z"/></svg></button>
     <button class="b" id="lst" aria-label="Danh sách bài" title="Danh sách bài"><svg viewBox="0 0 24 24"><path d="M3 5h12v2H3zm0 6h12v2H3zm0 6h8v2H3zm14-6v6.3A3 3 0 1 0 19 20v-7h3v-2z"/></svg></button>
+    <button class="b rdb" id="radioB" aria-label="Radio Tổng Tài" title="Radio Tổng Tài"><svg viewBox="0 0 24 24"><path d="M4 8.5 16.6 3.6l.7 1.9L9.6 8.5H20a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5a1 1 0 0 1 1-1zm4 3.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm7 1v1.6h4V13zm0 3v1.6h4V16z"/></svg></button>
     <button class="b" id="sleep" aria-label="Hẹn giờ tắt" title="Hẹn giờ tắt"><svg viewBox="0 0 24 24"><path d="M12.4 3A9 9 0 1 0 21 13.6 7 7 0 0 1 12.4 3z"/></svg></button>
     <div class="bar"><span class="tm" id="tc">0:00</span><div class="track" id="track"><i id="fill" style="width:0"></i></div><span class="tm" id="td">0:00</span></div>
   </div>
@@ -311,6 +317,7 @@ input{-webkit-user-select:text;user-select:text}
     <a class="aulk" id="auTv" href="../app/">📺 Mở Tổng Tài TV</a>
   </div>
 </div>
+<div class="rdw" id="rdw"></div>
 <div class="dim" id="dim"><p id="dimT">Ngủ ngon, tổng tài canh giấc cho em 🌙<small id="dimS"></small></p></div>
 <div class="shbg" id="shbg"></div><div class="sheet" id="sheet" role="dialog" aria-label="Mở YouTube"><div class="pic" id="shPic"></div><h4 id="shT"></h4><small id="shS"></small><button class="yt" id="shYt">▶ Mở YouTube coi phim</button><button id="shBack">↩ Quay lại</button></div>
 <div class="toast" id="toast"></div>
@@ -531,6 +538,7 @@ input{-webkit-user-select:text;user-select:text}
       navigator.mediaSession.metadata = new MediaMetadata({ title: sg.title, artist: 'Nhạc Tổng Tài', album: 'Nhạc Tổng Tài', artwork: [{ src: abs, sizes: '512x512' }, { src: abs, sizes: '480x360' }] });
     } catch (e) {}
     if (play) au.play().catch(function () {});
+    if (rdOn && rdWin() && rdWin().radioSong) rdWin().radioSong();
   }
   var words = [], wTot = 1;
   (function loop() { if (!au.paused && !document.hidden) paintLyr(); requestAnimationFrame(loop); })();
@@ -591,6 +599,7 @@ input{-webkit-user-select:text;user-select:text}
   });
   // Hết bài: hiện ý nghĩa bài khoảng 6 giây rồi qua bài kế (chạm để qua luôn)
   au.addEventListener('ended', function () {
+    if (rdOn && rdWin() && rdWin().radioEnded && rdWin().radioEnded()) return;   // 2.51.8: Radio tự chọn bài kế / kể chuyện vui
     var y = YN[(songs[idx] || {}).title];
     if (!y) return load(nextIdx(), true);
     outro = 6; $('itsH').textContent = '💡 Ý NGHĨA BÀI HÁT'; $('its').textContent = y;
@@ -599,19 +608,19 @@ input{-webkit-user-select:text;user-select:text}
     tick(); load.t = setInterval(tick, 1000);
   });
   $('lyr').onclick = function () { if (outro) { clearInterval(load.t); load(nextIdx(), true); } };
-  au.addEventListener('play', function () { document.body.classList.add('playing'); $('disc').classList.add('on'); $('pi').innerHTML = '<path d="M6 4h4v16H6zm8 0h4v16h-4z"/>'; });
-  au.addEventListener('pause', function () { document.body.classList.remove('playing'); $('disc').classList.remove('on'); $('pi').innerHTML = '<path d="M7 4v16l13-8z"/>'; });
+  au.addEventListener('play', function () { document.body.classList.add('playing'); $('disc').classList.add('on'); $('pi').innerHTML = '<path d="M6 4h4v16H6zm8 0h4v16h-4z"/>'; rdPlay(); });
+  au.addEventListener('pause', function () { document.body.classList.remove('playing'); $('disc').classList.remove('on'); $('pi').innerHTML = '<path d="M7 4v16l13-8z"/>'; rdPlay(); });
   $('play').onclick = function () { if (au.paused) au.play().catch(function () {}); else au.pause(); };
   $('next').onclick = function () { load(nextIdx(), true); };
   $('prev').onclick = function () { if (au.currentTime > 4) au.currentTime = 0; else back(); };
   function back() { if (hist.length > 1) { hist.pop(); var p = hist.pop(); up.unshift(idx); load(p, true); } else load(idx - 1, true); }
   $('shuf').onclick = function () { shuffle = !shuffle; this.classList.toggle('on', shuffle); up = []; fillUp(); toast(shuffle ? 'Trộn bài: Bật' : 'Theo thứ tự'); };
   $('rr').onclick = function () { if (!shuffle) { shuffle = true; $('shuf').classList.add('on'); } up = []; fillUp(); toast('Đã đổi bài tiếp theo'); };
-  var SL = [15, 30, 60, 0], sli = -1;
+  var SL = [15, 30, 60, 0], sli = -1, sleepMin = 0;
   $('sleep').onclick = function () {
     sli = (sli + 1) % SL.length; var n = SL[sli];
     sleepAt = 0; this.classList.toggle('on', !!n); unDim();
-    if (n) { sleepAt = Date.now() + n * 60e3; toast('Tắt nhạc sau ' + n + ' phút'); }
+    if (n) { sleepAt = Date.now() + n * 60e3; sleepMin = n; toast('Tắt nhạc sau ' + n + ' phút'); }
     else { sli = -1; toast('Đã bỏ hẹn giờ'); }
   };
   // Chế độ ngủ: phút cuối nhạc nhỏ dần, màn hình tối dần, hiện lời chúc ngủ ngon
@@ -904,6 +913,28 @@ input{-webkit-user-select:text;user-select:text}
     q(); setInterval(function () { if (!document.hidden) q(); }, 10000);
   };
   document.head.appendChild(qs);
+  // 2.51.8: Radio Tổng Tài — trang radio.html trong khung, điều khiển trình phát nhạc của trang này
+  var rdOn = false, rdF = null;
+  function rdWin() { try { return rdF && rdF.contentWindow; } catch (e) { return null; } }
+  function rdPlay() { if (rdOn && rdWin() && rdWin().radioPlay) rdWin().radioPlay(); }
+  window.NH = {
+    au: au, YN: YN, songs: function () { return songs; }, idx: function () { return idx; }, load: load, songImg: songImg,
+    listeners: function () { return LS && LS.today ? fmtN(LS.today) : ''; },
+    react: function (k) { var b = $({ heart: 'rxHeart', cry: 'rxCry', fire: 'rxFire' }[k]); if (b && b.onclick) b.onclick.call(b); },
+    refreshRx: function (cb) { var u = cmBase(), sg = songs[idx]; if (!u || !sg) return; fetch(u + '/nhac/c?s=' + encodeURIComponent(slug(sg))).then(function (r) { return r.json(); }).then(function (j) { if (j && j.ok && j.rx) { if (CM.s === slug(sg)) { CM.rx = j.rx; paintRx(); } cb(j.rx); } }).catch(function () {}); },
+    sleep: function (n) { unDim(); sleepAt = n ? Date.now() + n * 60e3 : 0; sleepMin = n || 0; sli = SL.indexOf(n); if (!n) sli = -1; $('sleep').classList.toggle('on', !!n); },
+    sleepAt: function () { return sleepAt; }, sleepMin: function () { return sleepAt ? sleepMin : 0; },
+    closeRadio: function () { rdOn = false; $('rdw').classList.remove('open'); document.body.classList.remove('rdopen'); var w = rdWin(); if (w && w.radioClose) w.radioClose(); try { au.volume = 1; } catch (e) {} if (TV) setTimeout(function () { $('radioB').focus(); }, 50); }
+  };
+  function openRadio() {
+    if (!songs.length) return;
+    if (!rdF) { rdF = document.createElement('iframe'); rdF.title = 'Radio Tổng Tài'; rdF.src = 'radio.html?v=2518'; rdF.onload = function () { if (rdOn && rdWin().radioOpen) rdWin().radioOpen(); }; $('rdw').appendChild(rdF); }
+    else if (rdWin() && rdWin().radioOpen) setTimeout(function () { rdWin().radioOpen(); }, 30);
+    rdOn = true; close(); $('rdw').classList.add('open'); document.body.classList.add('rdopen');
+    if (au.paused) au.play().catch(function () {});   // phát ngay trong lúc chạm (iPhone cần)
+  }
+  $('radioB').onclick = openRadio;
+  if (TV) $('radioB').style.display = 'none';   // TV dùng remote: chưa có Radio
   fetch(BASE + 'list.json?t=' + Math.floor(Date.now() / 600e3)).then(function (r) { return r.json(); }).then(function (d) {
     songs = (d.songs || d || []).filter(function (s) { return s && s.file; });
     if (!songs.length) { $('title').textContent = 'Chưa có bài hát'; return; }
@@ -914,6 +945,7 @@ input{-webkit-user-select:text;user-select:text}
     if (pick < 0 && ls('sotdDay', 0) !== dayNo()) { pick = sotdIdx(); lsSet('sotdDay', dayNo()); if (!q) setTimeout(function () { toast('👑 Bài hôm nay: ' + songs[pick].title); }, 800); }
     if (pick < 0) pick = last < songs.length ? last : 0;
     load(pick, TV); if (TV) setTimeout(function () { $('play').focus(); }, 300);
+    if (/[?&]radio=1/.test(location.search) && !TV) openRadio();
   }).catch(function () { $('title').textContent = 'Không tải được danh sách bài hát'; });
 })();
 </script>

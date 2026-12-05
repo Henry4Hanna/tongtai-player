@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Radio Tổng Tài</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;color:#F4F1EC;background:#07080c;overflow-x:hidden;user-select:none;-webkit-user-select:none}
+:root{--a:#FFB547;--a2:#FF7A1C;--bg1:#2b1a0c;--bg2:#0b0c12}
+body.night{--a:#C9A7FF;--a2:#FF7AB6;--bg1:#1d1240;--bg2:#06060f}
+#app{position:relative;max-width:460px;margin:0 auto;min-height:100%;padding:14px 16px 30px;background:radial-gradient(120% 70% at 50% 0,var(--bg1),var(--bg2) 70%);overflow:hidden;transition:background 1s}
+/* nền: đốm sáng trôi (kiểu ảnh phim phóng chậm) */
+.blob{position:absolute;border-radius:50%;filter:blur(50px);opacity:.35;pointer-events:none;animation:drift 18s ease-in-out infinite alternate}
+.b1{width:260px;height:260px;background:var(--a);left:-80px;top:120px}
+.b2{width:220px;height:220px;background:var(--a2);right:-70px;top:330px;animation-duration:23s}
+@keyframes drift{to{transform:translate(60px,-40px) scale(1.25)}}
+#stars{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1.2s}
+body.night #stars{opacity:1}
+.st{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;animation:tw 2.6s ease-in-out infinite}
+@keyframes tw{50%{opacity:.15;transform:scale(.6)}}
+.z{position:relative;z-index:2}
+/* đầu trang */
+.top{display:flex;align-items:center;gap:10px}
+.onair{flex:none;white-space:nowrap;display:flex;align-items:center;gap:7px;padding:5px 11px;border-radius:8px;border:1.5px solid #ff3b3b;color:#ff5a5a;font-weight:900;font-size:12px;letter-spacing:.14em;animation:air 1.6s infinite}
+.onair i{width:8px;height:8px;border-radius:50%;background:#ff3b3b;box-shadow:0 0 10px #ff3b3b}
+@keyframes air{50%{box-shadow:0 0 18px #ff3b3b88;background:#ff3b3b1f}}
+.fm{font-weight:800;font-size:14px;white-space:nowrap}.fm b{color:var(--a)}
+.lis{margin-left:auto;white-space:nowrap;flex:none;font-size:12.5px;color:#cfd3db;background:#ffffff12;padding:5px 10px;border-radius:14px;display:flex;align-items:center;gap:6px}
+.lis i{width:7px;height:7px;border-radius:50%;background:#3ddc84;animation:air2 1.4s infinite}
+@keyframes air2{50%{opacity:.3}}
+.prog{margin-top:12px;display:flex;align-items:center;gap:10px}
+.prog .pt{font-size:12px;color:#a7acb8}.prog .pn{font-size:17px;font-weight:800;color:var(--a)}
+.seg{margin-left:auto;display:flex;background:#ffffff14;border-radius:14px;padding:3px}
+.seg span{font-size:12px;padding:5px 10px;border-radius:11px;cursor:pointer;color:#cfd3db}
+.seg span.on{background:var(--a);color:#1a1206;font-weight:700}
+/* máy phát */
+.stage{position:relative;height:250px;margin:16px 0 4px;display:flex;align-items:center;justify-content:center}
+.vinyl{position:relative;width:230px;height:230px}
+.disc{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle,#111 0 2px,#1b1b1f 2px 4px);box-shadow:0 14px 40px #000a,0 0 0 2px #2a2a30;transition:transform .7s cubic-bezier(.6,-0.3,.3,1.3),opacity .5s}
+.disc .lbl{position:absolute;inset:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--a),var(--a2));display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:inset 0 0 0 3px #0005}
+.disc .lbl:after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:#111}
+.disc .shine{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,transparent 0 40deg,#ffffff18 60deg,transparent 80deg 220deg,#ffffff12 240deg,transparent 260deg)}
+.spin .disc{animation:spin 3.2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.disc.out{transform:translateX(160%) rotate(200deg);opacity:0}
+.disc.in{transform:translateX(-160%) rotate(-200deg);opacity:0;transition:none}
+.arm{position:absolute;right:-26px;top:-6px;width:20px;height:150px;transform-origin:10px 10px;transform:rotate(-28deg);transition:transform .8s cubic-bezier(.5,0,.3,1.4)}
+.arm:before{content:"";position:absolute;left:3px;top:0;width:14px;height:14px;border-radius:50%;background:#cfcfd6;box-shadow:0 0 0 4px #55555e}
+.arm:after{content:"";position:absolute;left:8px;top:10px;width:4px;height:130px;background:linear-gradient(#ddd,#999);border-radius:2px}
+.arm i{position:absolute;left:2px;bottom:-10px;width:16px;height:22px;background:#3a3a42;border-radius:3px;transform:rotate(18deg)}
+.spin .arm{transform:rotate(17deg)}
+.cass{display:none;position:relative;width:280px;height:178px;border-radius:14px;background:linear-gradient(160deg,#2c2f38,#17191f);box-shadow:0 14px 40px #000a,inset 0 0 0 2px #3a3e4a;transition:transform .6s,opacity .4s}
+.cass .win{position:absolute;left:28px;right:28px;top:34px;height:72px;border-radius:36px;background:#0b0c10;box-shadow:inset 0 0 0 2px #444;display:flex;justify-content:space-between;align-items:center;padding:0 22px}
+.reel{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle,#fff 0 7px,transparent 8px),repeating-conic-gradient(#d9d9df 0 20deg,#888 20deg 60deg);border:6px solid #4b3a2a;transition:border-width 1s}
+.spin .reel{animation:spin 1.6s linear infinite}
+.cass .tag{position:absolute;left:24px;right:24px;top:10px;height:18px;border-radius:4px;background:linear-gradient(90deg,var(--a),var(--a2));color:#1a1206;font-size:11px;font-weight:800;display:flex;align-items:center;padding:0 8px;white-space:nowrap;overflow:hidden}
+.cass .foot{position:absolute;left:60px;right:60px;bottom:0;height:40px;border-radius:12px 12px 0 0;background:#22252d;box-shadow:inset 0 0 0 2px #3a3e4a}
+.cass.flip{transform:rotateX(180deg) scale(.8);opacity:.2}
+.mode-cass .vinyl{display:none}.mode-cass .cass{display:block}
+/* tên bài + câu thoại */
+.title{text-align:center;font-size:21px;font-weight:800;margin-top:6px;min-height:28px}
+.title span{display:inline-block;animation:up .5s both}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}
+.quote{position:relative;min-height:58px;margin:8px 6px 0;text-align:center;font-size:16px;line-height:1.45;font-style:italic;color:var(--a);text-shadow:0 2px 12px #000}
+.quote .c{opacity:0;animation:ch .35s forwards}
+@keyframes ch{to{opacity:1}}
+.quote.fade{transition:opacity 1s;opacity:0}
+/* sóng nhạc */
+#wave{display:block;width:100%;height:70px;margin-top:6px}
+/* dò đài */
+.tuner{position:relative;margin-top:12px;height:92px;border-radius:18px;background:linear-gradient(#1a1712,#0e0d0b);box-shadow:inset 0 0 0 1.5px #ffffff1a,inset 0 -20px 40px #0008;overflow:hidden;touch-action:none;cursor:grab}
+body.night .tuner{background:linear-gradient(#15122a,#0a0918)}
+.scale{position:absolute;top:0;left:0;height:100%;will-change:transform}
+.tk{position:absolute;bottom:30px;width:2px;background:#ffffff44}
+.tk.l{height:20px;background:#ffffffaa}.tk.s{height:10px}
+.fq{position:absolute;bottom:8px;font-size:11px;color:#ffffff88;transform:translateX(-50%)}
+.stn{position:absolute;top:10px;transform:translateX(-50%);font-size:13px;font-weight:800;white-space:nowrap;color:#ffffffaa;transition:color .3s,transform .3s}
+.stn.on{color:var(--a);transform:translateX(-50%) scale(1.12);text-shadow:0 0 12px var(--a)}
+.needle{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#ff3b3b;box-shadow:0 0 10px #ff3b3b;transform:translateX(-50%);pointer-events:none}
+.needle:before{content:"";position:absolute;top:-1px;left:-5px;border:6px solid transparent;border-top-color:#ff3b3b}
+.thint{text-align:center;font-size:12px;color:#8a8f9b;margin-top:6px}
+.static{position:absolute;inset:0;pointer-events:none;opacity:0;background:repeating-linear-gradient(0deg,#fff1 0 1px,transparent 1px 3px);mix-blend-mode:screen}
+.static.on{animation:nz .12s steps(2) infinite;opacity:.7}
+@keyframes nz{50%{transform:translateY(2px)}}
+/* nút */
+.ctl{display:flex;align-items:center;justify-content:center;gap:26px;margin-top:16px}
+.cb{width:54px;height:54px;border-radius:50%;background:#ffffff14;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;border:none;color:#fff}
+.cb.big{width:72px;height:72px;font-size:28px;background:linear-gradient(135deg,var(--a),var(--a2));color:#1a1206;box-shadow:0 8px 26px color-mix(in srgb,var(--a) 50%,transparent)}
+.row{display:flex;gap:10px;margin-top:16px}
+.rx{flex:1;height:46px;border-radius:23px;background:#ffffff12;border:none;color:#fff;font-size:21px;cursor:pointer;transition:transform .15s}
+.rx:active{transform:scale(.9)}
+.fly{position:fixed;z-index:50;font-size:28px;pointer-events:none;animation:fly 2.4s ease-out forwards}
+@keyframes fly{0%{transform:translate(0,0) scale(.6);opacity:0}15%{opacity:1;transform:translate(var(--dx1),-40px) scale(1.15)}100%{transform:translate(var(--dx),-340px) scale(1);opacity:0}}
+.opts{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.chip{flex:1;min-width:30%;text-align:center;padding:10px 6px;border-radius:14px;background:#ffffff10;font-size:13px;cursor:pointer;border:1px solid #ffffff14;color:#ddd}
+.chip.on{border-color:var(--a);color:var(--a);background:color-mix(in srgb,var(--a) 14%,transparent)}
+.sec{font-size:12px;color:#8a8f9b;margin:16px 2px 0;letter-spacing:.05em;text-transform:uppercase}
+/* chuyện vui dạng tin nhắn */
+#chat{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;background:#000a;opacity:0;pointer-events:none;transition:opacity .4s}
+#chat.on{opacity:1;pointer-events:auto}
+.cbox{width:100%;max-width:460px;padding:18px 16px 30px;background:linear-gradient(#16181f,#0d0e13);border-radius:22px 22px 0 0;transform:translateY(100%);transition:transform .45s cubic-bezier(.2,.9,.3,1.1)}
+#chat.on .cbox{transform:none}
+.chd{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--a2));display:flex;align-items:center;justify-content:center;font-size:20px}
+.chd b{font-size:15px}.chd small{display:block;color:#3ddc84;font-size:12px}
+.chd .x{margin-left:auto;font-size:13px;color:#aaa;background:#ffffff14;padding:6px 12px;border-radius:12px;cursor:pointer}
+.bub{max-width:86%;background:#262a35;padding:10px 14px;border-radius:18px 18px 18px 4px;font-size:15px;line-height:1.4;margin:6px 0;animation:pop .35s cubic-bezier(.3,1.5,.5,1) both;transform-origin:left bottom}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.bub.me{margin-left:auto;background:linear-gradient(135deg,var(--a),var(--a2));color:#1a1206;border-radius:18px 18px 4px 18px;transform-origin:right bottom}
+.typing{display:inline-flex;gap:4px;padding:12px 14px;background:#262a35;border-radius:18px;margin:6px 0}
+.typing i{width:7px;height:7px;border-radius:50%;background:#aaa;animation:dot 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{40%{transform:translateY(-5px);background:#fff}}
+/* hẹn giờ tắt */
+#dim{position:fixed;inset:0;z-index:30;background:#000;opacity:0;pointer-events:none;transition:opacity 1s}
+.tmr{text-align:center;font-size:13px;color:var(--a);margin-top:8px;min-height:18px}
+/* Tesla */
+body.car #app{max-width:1100px;display:grid;grid-template-columns:330px 1fr;column-gap:30px;align-items:start;padding:24px 34px}
+body.car .top,body.car .prog{grid-column:1/-1}
+body.car .top{padding-right:250px}
+body.car .stage{grid-row:span 4;height:330px}
+body.car .vinyl{width:300px;height:300px}body.car .disc .lbl{inset:82px}
+body.car .title{font-size:34px;text-align:left;margin-top:30px}
+body.car .quote{text-align:left;font-size:22px;margin:10px 0}
+body.car .ctl{justify-content:flex-start}
+body.car .cb{width:86px;height:86px;font-size:32px}body.car .cb.big{width:104px;height:104px;font-size:40px}
+body.car .tuner{height:110px}body.car .stn{font-size:17px}
+body.car .hidecar{display:none}
+.back{display:none}
+body.car .back{display:block;position:fixed;right:20px;top:16px;z-index:20;padding:12px 18px;border-radius:14px;background:#ffffff1c;font-size:16px;cursor:pointer}
+.note{font-size:12px;color:#777c88;text-align:center;margin-top:20px;line-height:1.5}
+#rclose{margin-left:8px;flex:none;width:34px;height:34px;border-radius:50%;background:#ffffff18;border:none;color:#fff;font-size:15px;cursor:pointer}
+body.car #rclose{display:none}
+.lbl{background-size:cover;background-position:center}.lbl.im{font-size:0}
+.disc .shine{pointer-events:none}
+.rin{padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+.cb,.rx,.chip{font-family:inherit}
+</style></head><body>
+<div id="app">
+ <div class="blob b1"></div><div class="blob b2"></div><div id="stars"></div>
+ <div class="z top"><div class="onair"><i></i>ON AIR</div><div class="fm">FM <b id="fq">99.9</b> · Tổng Tài</div><div class="lis" id="lis" style="display:none"><i></i><span id="lisn"></span></div><button class="rclose" id="rclose" aria-label="Đóng Radio">✕</button></div>
+ <div class="z prog"><div><div class="pt" id="pt">Chương trình sáng · 6–11 giờ</div><div class="pn" id="pn">☕ Cà phê với tổng tài</div></div>
+  <div class="seg hidecar" id="tod"><span data-v="d" class="on">Sáng</span><span data-v="n">Tối</span></div></div>
+ <div class="z stage" id="stage">
+  <div class="vinyl"><div class="disc" id="disc"><div class="lbl" id="lbl">👑</div><div class="shine"></div></div><div class="arm"><i></i></div></div>
+  <div class="cass" id="cass"><div class="tag" id="ctag">TỔNG TÀI MIXTAPE</div><div class="win"><div class="reel" id="r1"></div><div class="reel" id="r2"></div></div><div class="foot"></div></div>
+ </div>
+ <div class="z"><div class="title" id="title"></div><div class="quote" id="quote"></div></div>
+ <canvas class="z" id="wave"></canvas>
+ <div class="z tuner" id="tuner"><div class="scale" id="scale"></div><div class="needle"></div><div class="static" id="static"></div></div>
+ <div class="z thint">↔ Vuốt để dò đài</div>
+ <div class="z ctl"><button class="cb" id="prev">⏮</button><button class="cb big" id="play">▶</button><button class="cb" id="next">⏭</button></div>
+ <div class="z row"><button class="rx" data-e="❤️" data-k="heart">❤️</button><button class="rx" data-e="😭" data-k="cry">😭</button><button class="rx" data-e="🔥" data-k="fire">🔥</button></div>
+ <div class="z hidecar"><div class="sec">Kiểu máy phát</div><div class="opts" id="look"><div class="chip on" data-v="v">💿 Đĩa than</div><div class="chip" data-v="c">📼 Cassette</div></div>
+  <div class="sec">Hẹn giờ tắt đài</div><div class="opts" id="sleep"><div class="chip" data-v="15">15 phút</div><div class="chip" data-v="30">30 phút</div><div class="chip" data-v="60">60 phút</div><div class="chip" data-v="0">Không hẹn</div></div>
+  <div class="tmr" id="tmr"></div>
+  <div class="sec">Thử thêm</div><div class="opts"><div class="chip" id="jk">💬 Chuyện vui</div><div class="chip" id="car">🚗 Giao diện Tesla</div></div>
+  <div class="note">Cứ 2 bài có một chuyện vui tổng tài · vuốt thanh tần số để đổi đài</div></div>
+ <div class="back" id="back">✕ Thoát giao diện xe</div>
+</div>
+<div id="chat"><div class="cbox"><div class="chd"><div class="av">👑</div><div><b>Tổng tài</b><small id="cst">đang nhập…</small></div><div class="x" id="cx">Đóng</div></div><div id="msgs"></div></div></div>
+<script>
+var P=null;try{P=parent.NH}catch(e){}
+var Q={"Tổng Tài Lạnh Lùng": "Anh không giỏi nói lời yêu. Nhưng em đi đâu, anh cũng sẽ đi theo.", "Đêm Mưa Trên Mái Nhà Hào Môn": "Cả thế giới phản đối cũng được. Chỉ cần em không buông tay anh.", "Chủ Tịch Giả Nghèo": "Lúc anh chẳng có gì, em vẫn ở lại. Từ nay, những gì anh có đều là của em.", "Một Mái Nhà Có Em": "Anh có cả tòa nhà trăm tầng, nhưng nhà của anh là nơi có em.", "Hợp Đồng Hôn Nhân Trăm Tỷ": "Hợp đồng hết hạn rồi. Nhưng anh không muốn ký tên vào cuộc đời ai khác ngoài em.", "Chỉ Cần Em Ở Lại": "Anh có thể mất tất cả. Chỉ xin em đừng là thứ anh đánh mất.", "Cưng Chiều Vợ Nhỏ": "Em chỉ cần cười thôi. Mọi chuyện còn lại để anh lo.", "Ly Hôn Rồi Mới Biết": "Ngày ký đơn ly hôn, anh tưởng mình được tự do. Hóa ra là mất em.", "Thiên Kim Thật Trở Về": "Cô ấy không cần chiếc ghế của các người. Cô ấy chính là chủ nhân của nơi này.", "Tổng Tài Cũng Biết Đau": "Đừng nhìn anh như vậy. Anh cũng biết đau, chỉ là chưa từng nói ra.", "Gặp Lại Sau Năm Năm": "Năm năm qua anh tìm em khắp nơi. Lần này, anh không để em đi nữa.", "Báo Thù Kiêu Hãnh": "Ai làm em khóc, anh sẽ để họ trả giá gấp mười lần.", "Tim Em Vẫn Chọn Anh": "Em có thể nói dối cả thế giới, nhưng ánh mắt em không lừa được anh.", "Trùng Sinh Giữa Hào Môn": "Kiếp trước anh để lỡ em. Kiếp này, anh sẽ đến trước.", "Vợ Yêu Đừng Chạy": "Em chạy đi đâu cũng được. Anh đã mua hết những con đường đó rồi.", "Thư Ký Nhỏ Của Tổng Tài": "Hồ sơ nào cũng có thể đợi. Riêng cà phê em pha, anh không đợi được.", "Tổng Tài Ở Rể": "Họ cười anh là con rể vô dụng. Không sao, anh chỉ cần em tin anh.", "Tổng Tài Bá Đạo Yêu Em": "Nguyên tắc của anh rất đơn giản: em là ngoại lệ duy nhất.", "Tổng Tài Yếu Lòng Vì Em": "Cả đời anh chưa từng cúi đầu trước ai. Trừ em.", "Vợ Cũ Kiêu Hãnh": "Anh từng nghĩ em không thể sống thiếu anh. Giờ anh mới là người không sống thiếu em được."};
+var JOKES=["Tổng tài ra lệnh cho thư ký: Mua cho tôi cả công ty cà phê dưới lầu. Thư ký hỏi: Sao vậy sếp? Tổng tài đáp: Hôm qua cô ấy xếp hàng mười phút mới mua được một ly.", "Vợ tổng tài nói: Anh ơi, em muốn ngắm sao. Sáng hôm sau, cả thành phố bị cúp điện một tiếng. Tổng tài giải thích: Đèn thành phố sáng quá, che mất sao của em.", "Tổng tài đi siêu thị lần đầu tiên. Nhân viên hỏi: Anh có thẻ thành viên không? Tổng tài trả lời: Không, nhưng tôi có cả cái siêu thị này. Từ hôm nay.", "Thư ký báo: Sếp ơi, cổ phiếu tăng mười phần trăm. Tổng tài vẫn lạnh lùng. Thư ký báo tiếp: Phu nhân vừa nhắn tin. Tổng tài đứng bật dậy, làm đổ cả ly cà phê.", "Tổng tài học nấu ăn để làm vợ bất ngờ. Ba tiếng sau, cả tòa nhà được sơ tán. Món trứng chiên vẫn chưa xong.", "Vợ tổng tài than: Đi bộ mỏi chân quá. Tuần sau, cả con phố có thang cuốn. Người dân rất vui, chỉ có người bán nước mía hơi buồn.", "Tổng tài cãi nhau với vợ, tuyên bố sẽ im lặng ba ngày. Mười phút sau, anh nhắn tin: Em ăn cơm chưa? Ba ngày của tổng tài ngắn hơn ba ngày của người thường.", "Mẹ chồng đưa cho con dâu tấm séc: Cầm lấy năm trăm triệu, rời xa con trai tôi. Cô gái cười: Dạ, con trai bác vừa đưa con năm tỷ để con đừng đi.", "Tổng tài hỏi trợ lý: Làm sao để cô ấy không giận nữa? Trợ lý đáp: Sếp thử xin lỗi xem. Tổng tài suy nghĩ một hồi rồi nói: Khó quá, mua cho cô ấy một hòn đảo được không?", "Vợ nói: Em không cần gì cả, chỉ cần anh về sớm. Tổng tài lập tức cho cả công ty nghỉ làm lúc bốn giờ chiều. Nhân viên lập bàn thờ cảm ơn phu nhân.", "Tổng tài đi xem mắt, cô gái hỏi: Anh làm nghề gì? Tổng tài đáp: Làm chủ. Cô gái hỏi tiếp: Chủ gì? Tổng tài nghĩ một lúc: Chủ yếu là ký tên.", "Tổng tài bị cảm, bác sĩ dặn nghỉ ngơi. Anh họp trực tuyến từ trên giường, tay cầm khăn giấy, mặt vẫn lạnh lùng. Cả phòng họp không ai dám cười, trừ con mèo của phu nhân.", "Con trai tổng tài hỏi: Ba ơi, sao ba giàu vậy? Tổng tài đáp: Vì ba làm việc chăm chỉ. Con hỏi tiếp: Vậy sao mẹ quản lý hết tiền của ba? Tổng tài im lặng rất lâu.", "Trợ lý hỏi: Sếp, tối nay họp với đối tác hay đi ăn với phu nhân? Tổng tài không trả lời, chỉ lặng lẽ hủy hợp đồng hai trăm tỷ.", "Tổng tài muốn tỏ ra lãng mạn, thuê một trăm chiếc máy bay xếp chữ Anh Yêu Em. Gió thổi mạnh, trên trời chỉ còn lại chữ: Anh Yếu Em."];
+var $=function(i){return document.getElementById(i)};
+// đài: tất cả bài, hoặc nhóm bài theo tâm trạng (bài mới chưa có nhóm vẫn nằm trong đài Tổng Tài)
+var STN=[{f:89.5,n:'💕 Ngọt ngào',t:['Chủ Tịch Giả Nghèo','Một Mái Nhà Có Em','Hợp Đồng Hôn Nhân Trăm Tỷ','Cưng Chiều Vợ Nhỏ','Thư Ký Nhỏ Của Tổng Tài','Tổng Tài Bá Đạo Yêu Em','Vợ Yêu Đừng Chạy','Tổng Tài Yếu Lòng Vì Em']},
+ {f:94.3,n:'😤 Hả giận',t:['Báo Thù Kiêu Hãnh','Thiên Kim Thật Trở Về','Tổng Tài Ở Rể','Vợ Cũ Kiêu Hãnh','Trùng Sinh Giữa Hào Môn']},
+ {f:99.9,n:'👑 Tổng Tài FM',t:null},
+ {f:102.5,n:'😭 Muốn khóc',t:['Ly Hôn Rồi Mới Biết','Chỉ Cần Em Ở Lại','Tổng Tài Cũng Biết Đau','Tim Em Vẫn Chọn Anh','Gặp Lại Sau Năm Năm']},
+ {f:106.1,n:'🌙 Đêm khuya',t:['Đêm Mưa Trên Mái Nhà Hào Môn','Tổng Tài Lạnh Lùng','Tổng Tài Yếu Lòng Vì Em','Một Mái Nhà Có Em','Tim Em Vẫn Chọn Anh','Chỉ Cần Em Ở Lại']}];
+var MIN=87.5,MAX=108,PX=7,cur=99.9,station=STN[2],played=0,recent=[],ji=0;
+try{ji=+localStorage.getItem('radio.ji')||0;var sf=+localStorage.getItem('radio.f');if(sf)STN.forEach(function(s){if(s.f===sf){station=s;cur=sf;}});}catch(e){}
+for(var k=0;k<40;k++){var st=document.createElement('div');st.className='st';st.style.left=Math.random()*100+'%';st.style.top=Math.random()*60+'%';st.style.animationDelay=(Math.random()*3)+'s';$('stars').appendChild(st);}
+var sc=$('scale');sc.style.width=((MAX-MIN)*10*PX+400)+'px';
+for(var f=MIN*10;f<=MAX*10;f++){var t=document.createElement('div'),x=200+(f-MIN*10)*PX;t.className='tk '+(f%10===0?'l':f%5===0?'':'s');t.style.left=x+'px';sc.appendChild(t);
+ if(f%20===0){var q=document.createElement('div');q.className='fq';q.style.left=x+'px';q.textContent=f/10;sc.appendChild(q);}}
+STN.forEach(function(s){var e=document.createElement('div');e.className='stn';e.style.left=(200+(s.f-MIN)*10*PX)+'px';e.textContent=s.n;s.el=e;sc.appendChild(e);});
+function place(){var w=$('tuner').clientWidth;sc.style.transform='translateX('+(w/2-200-(cur-MIN)*10*PX)+'px)';$('fq').textContent=cur.toFixed(1);
+ var on=null;STN.forEach(function(s){var h=Math.abs(s.f-cur)<0.25;s.el.classList.toggle('on',h);if(h)on=s;});return on;}
+// tiếng rè khi dò đài (nhạc nhỏ lại lúc dò)
+var ac=null,ng=null;
+function noise(on){try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();var b=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),dd=b.getChannelData(0);for(var i=0;i<dd.length;i++)dd[i]=Math.random()*2-1;
+ var src=ac.createBufferSource();src.buffer=b;src.loop=true;var bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1800;bp.Q.value=.6;ng=ac.createGain();ng.gain.value=0;src.connect(bp);bp.connect(ng);ng.connect(ac.destination);src.start();}
+ if(ac.state==='suspended')ac.resume();ng.gain.setTargetAtTime(on?0.045:0,ac.currentTime,.05);}catch(e){}
+ try{if(P)P.au.volume=on?0.25:1;}catch(e){}}
+var drag=false,x0=0,c0=0,moved=0;
+$('tuner').addEventListener('pointerdown',function(e){drag=true;moved=0;x0=e.clientX;c0=cur;try{this.setPointerCapture(e.pointerId)}catch(_){}});
+$('tuner').addEventListener('pointermove',function(e){if(!drag)return;moved=Math.abs(e.clientX-x0);cur=Math.max(MIN,Math.min(MAX,c0-(e.clientX-x0)/(10*PX)));var on=place();$('static').classList.toggle('on',!on);noise(!on);});
+function release(){if(!drag)return;drag=false;var best=STN.reduce(function(a,s){return Math.abs(s.f-cur)<Math.abs(a.f-cur)?s:a});
+ animTo(best.f,function(){$('static').classList.remove('on');noise(false);if(best!==station){station=best;try{localStorage.setItem('radio.f',best.f)}catch(e){}showStation();goNext(true);}});}
+$('tuner').addEventListener('pointerup',release);$('tuner').addEventListener('pointercancel',release);
+function animTo(f,cb){var a=cur,t0=performance.now();(function st(t){var p=Math.min(1,(t-t0)/450),e=1-Math.pow(1-p,3);cur=a+(f-a)*e;place();if(p<1)requestAnimationFrame(st);else cb&&cb();})(t0);}
+// chọn bài theo đài, không lặp 4 bài gần nhất
+function pool(){var S=P.songs(),ids=[];S.forEach(function(s,i){if(!station.t||station.t.indexOf(s.title)>=0)ids.push(i)});if(ids.length<2)ids=S.map(function(s,i){return i});return ids;}
+function pick(){var ids=pool(),cand=ids.filter(function(i){return recent.indexOf(i)<0&&i!==P.idx()});if(!cand.length)cand=ids.filter(function(i){return i!==P.idx()});if(!cand.length)cand=ids;return cand[Math.floor(Math.random()*cand.length)];}
+function goNext(play){var i=pick();recent.push(i);if(recent.length>4)recent.shift();P.load(i,play!==false||!P.au.paused);}
+function goPrev(){if(P.au.currentTime>4){P.au.currentTime=0;return;}var i=recent.length>1?recent[recent.length-2]:pick();P.load(i,true);}
+function showStation(){var night=document.body.classList.contains('night');$('pn').textContent=station.t?station.n:(night?'🌙 Đêm khuya tâm sự':prog().n);}
+// bài đang phát
+function typeQuote(q){var el=$('quote');el.innerHTML='';if(!q)return;var txt='“'+q+'”';
+ txt.split('').forEach(function(c,i){var s=document.createElement('span');s.className='c';s.textContent=c;s.style.animationDelay=(0.6+i*0.035)+'s';el.appendChild(s);});}
+var lastIdx=-1;
+function quoteFor(sg){if(Q[sg.title])return Q[sg.title];var y=P.YN&&P.YN[sg.title];if(y)return y;try{var q=parent.Quotes;if(q&&q.count)return q.get(Math.floor(Math.random()*q.count)).text;}catch(e){}return '';}
+function showSong(){var i=P.idx(),sg=P.songs()[i];if(!sg)return;$('title').innerHTML='<span>'+esc(sg.title)+'</span>';$('ctag').textContent='TỔNG TÀI · '+sg.title.toUpperCase();typeQuote(quoteFor(sg));
+ var im=P.songImg(i),l=$('lbl');if(im){l.style.backgroundImage='url("'+im+'")';l.classList.add('im');}else{l.style.backgroundImage='';l.classList.remove('im');}}
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+function onSong(){var i=P.idx();if(i===lastIdx)return;var first=lastIdx<0;lastIdx=i;
+ if(first){showSong();return;}
+ var d=$('disc'),c=$('cass');
+ if(document.body.classList.contains('mc')){c.classList.add('flip');setTimeout(function(){showSong();c.classList.remove('flip');},500);return;}
+ d.classList.add('out');setTimeout(function(){d.classList.remove('out');d.classList.add('in');showSong();void d.offsetWidth;d.classList.remove('in');},650);}
+function onPlay(){var p=!P.au.paused;$('stage').classList.toggle('spin',p);$('play').textContent=p?'❚❚':'▶';}
+$('next').onclick=function(){goNext(true)};$('prev').onclick=goPrev;
+$('play').onclick=function(){if(P.au.paused)P.au.play().catch(function(){});else P.au.pause();};
+// hết bài: cứ 2 bài thì kể một chuyện vui rồi sang bài
+window.radioEnded=function(){played++;if(played%2===0&&JOKES.length){joke();}else goNext(true);return true;};
+// sóng nhạc
+var cv=$('wave'),cx=cv.getContext('2d'),N=48,h=[],tt=0;for(var i=0;i<N;i++)h.push(0);
+function draw(){if(document.hidden||!window.__open){requestAnimationFrame(draw);return;}var w=cv.clientWidth,H=cv.clientHeight,r=devicePixelRatio||1;if(cv.width!==Math.round(w*r)){cv.width=Math.round(w*r);cv.height=Math.round(H*r);}cx.setTransform(r,0,0,r,0,0);cx.clearRect(0,0,w,H);tt+=0.06;
+ var cs=getComputedStyle(document.body),a=cs.getPropertyValue('--a').trim()||'#FFB547',a2=cs.getPropertyValue('--a2').trim()||'#FF7A1C',g=cx.createLinearGradient(0,0,w,0);g.addColorStop(0,a2);g.addColorStop(.5,a);g.addColorStop(1,a2);cx.fillStyle=g;
+ var playing=P&&!P.au.paused,bw=w/N;for(var i=0;i<N;i++){var m=Math.sin(i/N*Math.PI),tgt=playing?(0.25+0.75*Math.abs(Math.sin(tt*1.7+i*.45)*Math.sin(tt*.9+i*.21))+Math.random()*.25)*m:0.06+0.04*Math.sin(tt+i*.4);
+  h[i]+=(tgt-h[i])*.25;var bh=Math.max(3,h[i]*H*.9);cx.beginPath();if(cx.roundRect)cx.roundRect(i*bw+bw*.22,(H-bh)/2,bw*.56,bh,3);else cx.rect(i*bw+bw*.22,(H-bh)/2,bw*.56,bh);cx.fill();}
+ requestAnimationFrame(draw);}
+// thả cảm xúc (gửi như nút cảm xúc của trang Nhạc) + cảm xúc mới của người khác bay lên
+function fly(e,x,y){var f=document.createElement('div');f.className='fly';f.textContent=e;f.style.left=x+'px';f.style.top=y+'px';var dd=(Math.random()*120-60);f.style.setProperty('--dx',dd+'px');f.style.setProperty('--dx1',(dd/3)+'px');document.body.appendChild(f);setTimeout(function(){f.remove()},2500);}
+var EM={heart:'❤️',cry:'😭',fire:'🔥'};
+[].forEach.call(document.querySelectorAll('.rx'),function(b){b.onclick=function(){var r=b.getBoundingClientRect();for(var i=0;i<3;i++)setTimeout(function(){fly(b.dataset.e,r.left+r.width/2-14,r.top-10)},i*120);try{P.react(b.dataset.k)}catch(e){}};});
+var lastRx=null;
+setInterval(function(){if(!window.__open||document.hidden||!P)return;P.refreshRx(function(rx){var s=P.idx();if(lastRx&&lastRx.s===s){var w=document.body.clientWidth,n=0;
+ ['heart','cry','fire'].forEach(function(k){var dd=Math.min(4,(rx[k]||0)-(lastRx[k]||0));for(var j=0;j<dd&&n<6;j++,n++)(function(k,j){setTimeout(function(){fly(EM[k],20+Math.random()*(Math.min(w,460)-60)+(w-Math.min(w,460))/2,innerHeight-120)},j*400+n*200)})(k,j);});}
+ lastRx={s:s,heart:rx.heart||0,cry:rx.cry||0,fire:rx.fire||0};});
+ var t=P.listeners();if(t){$('lisn').textContent='👥 '+t+' nghe hôm nay';$('lis').style.display='';}},20000);
+// chương trình theo giờ
+function prog(){var h=new Date().getHours();return h>=5&&h<11?{t:'Chương trình sáng · 5–11 giờ',n:'☕ Cà phê với tổng tài',v:'d'}:h>=11&&h<18?{t:'Chương trình chiều · 11–18 giờ',n:'🌤 Chiều thư giãn',v:'d'}:h>=18&&h<21?{t:'Chương trình tối · 18–21 giờ',n:'🌆 Tối bên nhau',v:'n'}:{t:'Chương trình khuya · 21–5 giờ',n:'🌙 Đêm khuya tâm sự',v:'n'};}
+function tod(v){document.body.classList.toggle('night',v==='n');[].forEach.call($('tod').children,function(s){s.classList.toggle('on',s.dataset.v===v)});var p=prog();
+ $('pt').textContent=p.v===v?p.t:(v==='n'?'Giao diện đêm':'Giao diện ngày');showStation();}
+[].forEach.call($('tod').children,function(s){s.onclick=function(){tod(s.dataset.v);try{localStorage.setItem('radio.tod',s.dataset.v+'|'+new Date().getHours())}catch(e){}}});
+function autoTod(){var p=prog(),v=p.v;try{var m=(localStorage.getItem('radio.tod')||'').split('|');if(m[0]&&+m[1]===new Date().getHours())v=m[0];}catch(e){}tod(v);}
+autoTod();setInterval(autoTod,10*60e3);
+// kiểu máy phát (nhớ lại)
+function look(v){[].forEach.call($('look').children,function(x){x.classList.toggle('on',x.dataset.v===v)});document.body.classList.toggle('mc',v==='c');$('stage').classList.toggle('mode-cass',v==='c');try{localStorage.setItem('radio.look',v)}catch(e){}}
+[].forEach.call($('look').children,function(c){c.onclick=function(){look(c.dataset.v)}});
+try{look(localStorage.getItem('radio.look')||'v')}catch(e){look('v')}
+// chuyện vui dạng tin nhắn
+function joke(){var t=JOKES[ji%JOKES.length];ji++;try{localStorage.setItem('radio.ji',ji)}catch(e){}var ms=$('msgs');ms.innerHTML='';$('chat').classList.add('on');$('cst').textContent='đang nhập…';
+ var parts=t.match(/[^.!?]+[.!?]?/g).map(function(x){return x.trim()}).filter(Boolean),i=0,tm,done=false;
+ var me=document.createElement('div');me.className='bub me';me.textContent='Kể chuyện vui đi anh 😆';ms.appendChild(me);
+ function step(){var ty=document.createElement('div');ty.className='typing';ty.innerHTML='<i></i><i></i><i></i>';ms.appendChild(ty);
+  tm=setTimeout(function(){ty.remove();var b=document.createElement('div');b.className='bub';b.textContent=parts[i++];ms.appendChild(b);
+   if(i<parts.length)tm=setTimeout(step,500);else{$('cst').textContent='trực tuyến';var r=document.createElement('div');r.className='bub me';r.textContent='Hahaha 😂';tm=setTimeout(function(){ms.appendChild(r);tm=setTimeout(closeJ,3500);},900);}},900+parts[i].length*18);}
+ tm=setTimeout(step,700);
+ function closeJ(){if(done)return;done=true;clearTimeout(tm);$('chat').classList.remove('on');goNext(true);}
+ $('cx').onclick=closeJ;}
+$('jk').onclick=function(){joke()};
+// hẹn giờ tắt (dùng chế độ ngủ của trang Nhạc: nhạc nhỏ dần, màn hình tối dần)
+var slT=null;
+function paintSleep(){var at=P.sleepAt(),rem=at?at-Date.now():0;[].forEach.call($('sleep').children,function(x){x.classList.toggle('on',+x.dataset.v===(P.sleepMin()||0)&&!!at)});
+ $('tmr').textContent=rem>0?'🌙 Tắt đài sau '+(rem>=60e3?Math.ceil(rem/60e3)+' phút':Math.ceil(rem/1000)+' giây'):'';}
+[].forEach.call($('sleep').children,function(c){c.onclick=function(){P.sleep(+c.dataset.v);if(+c.dataset.v&&P.au.paused)P.au.play().catch(function(){});paintSleep();}});
+setInterval(function(){if(window.__open)paintSleep()},1000);
+// Tesla
+function car(on){document.body.classList.toggle('car',on);setTimeout(place,50);}
+$('car').onclick=function(){car(true)};$('back').onclick=function(){car(false)};
+if(/Tesla/i.test(navigator.userAgent))car(true);
+$('rclose').onclick=function(){P.closeRadio()};
+addEventListener('resize',place);
+window.radioOpen=function(){window.__open=true;place();onSong();onPlay();paintSleep();var t=P.listeners();if(t){$('lisn').textContent='👥 '+t+' nghe hôm nay';$('lis').style.display='';}
+ if(P.au.paused){if(station.t&&station.t.indexOf((P.songs()[P.idx()]||{}).title)<0)goNext(true);else P.au.play().catch(function(){});}};
+window.radioClose=function(){window.__open=false;$('chat').classList.remove('on');};
+window.radioSong=onSong;window.radioPlay=onPlay;
+draw();
+</script></body></html>

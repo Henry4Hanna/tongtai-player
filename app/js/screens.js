@@ -5577,6 +5577,75 @@
   }
 
 
+
+  /* ---------- 2.51.9: số người đang xem Tổng Tài TV (cạnh 🎲) + bảng thống kê chung cho cả nhà ---------- */
+  var LIVE = null, liveEl = null, liveShown = -1;
+  function liveBase() { var u = String((w.Settings && w.Settings.get('STATS_URL')) || (w.APP_CONFIG || {}).STATS_URL || '').trim(); return u.replace(/\/+$/, ''); }
+  function livePull() {
+    var u = liveBase(); if (!u || d.hidden) return;
+    fetch(u + '/live?tz=' + new Date().getTimezoneOffset()).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || !j.ok) return; LIVE = j; livePaint();
+      var sh = d.getElementById('livesheet'); if (sh && sh.classList.contains('on')) liveFill(sh.querySelector('.lvsh'));
+    }).catch(function () {});
+  }
+  function livePaint() {
+    if (!liveEl || !LIVE) return; var n = Math.max(1, LIVE.now || 0), b = liveEl.querySelector('b');
+    liveEl.style.display = ''; b.textContent = n;
+    if (liveShown >= 0 && liveShown !== n) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
+    liveShown = n;
+  }
+  function liveInit(e) {
+    if (!e || w.tizen || w.AndroidApp || !liveBase()) return; liveEl = e;
+    e.onclick = function (ev) { ev.stopPropagation(); LiveSheet(); };
+    setTimeout(livePull, 2500); setInterval(livePull, 60e3);
+    d.addEventListener('visibilitychange', function () { if (!d.hidden) livePull(); });
+  }
+  function pctTag(a, b) { if (!b) return a ? '<em class="up">mới</em>' : '<em>—</em>'; var p = Math.round((a - b) / b * 100); return p >= 0 ? '<em class="up">▲ ' + p + '%</em>' : '<em class="dn">▼ ' + (-p) + '%</em>'; }
+  function liveFill(box) {
+    var j = LIVE; if (!j) { box.innerHTML = '<div class="lvwait">Đang tải…</div>'; return; }
+    var K = j.kinds || {}, dv = j.dev || {}, dy = j.days || [], pv = j.prev || [], nowN = Math.max(1, j.now || 0), h = '';
+    h += '<div class="lvhd"><h3>📊 Tổng Tài TV hôm nay</h3><small>cập nhật mỗi phút</small></div>';
+    var sp = [['📺 TV', K.tv], ['📱 Điện thoại', K.phone], ['🚗 Tesla', K.tesla], ['💻 Máy tính', K.pc]].filter(function (x) { return x[1]; }).map(function (x) { return '<span>' + x[0] + ' ' + x[1] + '</span>'; }).join('');
+    h += '<div class="lvlive"><div class="lvbig">' + nowN + '</div><div class="lvt"><b>đang mở Tổng Tài TV</b><span>' + (j.film ? j.film + ' đang xem phim' : 'chưa ai đang xem phim') + (j.music ? ' · ' + j.music + ' đang nghe nhạc' : '') + '</span><div class="lvsplit">' + sp + '</div></div></div>';
+    var td = dy[29] || 0, yd = dy[28] || 0, yd2 = dy[27] || 0;
+    h += '<div class="lvtiles"><div><b>' + td + '</b><small>Hôm nay</small>' + pctTag(td, yd) + '</div><div><b>' + yd + '</b><small>Hôm qua</small>' + pctTag(yd, yd2) + '</div><div><b>' + (j.w7 || 0) + '</b><small>7 ngày</small>' + pctTag(j.w7 || 0, j.w7p || 0) + '</div><div><b>' + (j.m30 || 0) + '</b><small>30 ngày</small>' + pctTag(j.m30 || 0, j.m30p || 0) + '</div></div>';
+    var d14 = dy.slice(16), mx = Math.max.apply(0, d14.concat([1])), now = new Date();
+    h += '<div class="lvsec">👥 Người xem 14 ngày qua<small>mỗi cột 1 ngày</small></div><div class="lvchart">';
+    d14.forEach(function (v, i) { var pc = Math.round(v / mx * 78), dt = new Date(now.getTime() - (13 - i) * 864e5), lb = i === 13 ? 'Nay' : (dt.getDate() === 1 ? '1/' + (dt.getMonth() + 1) : dt.getDate());
+      h += '<div class="c' + (i === 13 ? ' td' : '') + '"><b style="bottom:' + (pc + 2) + 'px">' + (v || '') + '</b><i style="height:' + Math.max(2, pc) + 'px;animation-delay:' + (i * 40) + 'ms"></i><small>' + (i % 2 || i === 13 ? lb : '') + '</small></div>'; });
+    h += '</div>';
+    var hr = j.hours || [], hm = Math.max.apply(0, hr.concat([1])), best = 0, low = 0;
+    hr.forEach(function (v, i) { if (v > hr[best]) best = i; if (v < hr[low]) low = i; });
+    h += '<div class="lvsec">⏰ Giờ đông người xem<small>7 ngày</small></div><div class="lvhrs">' + hr.map(function (v, i) { return '<i style="opacity:' + (0.1 + v / hm * 0.9).toFixed(2) + ';animation-delay:' + (i * 25) + 'ms"></i>'; }).join('') + '</div><div class="lvhrl"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>23h</span></div>';
+    if (hr[best]) h += '<div class="lvpeak">Đông nhất khoảng <b>' + best + '–' + (best + 1) + ' giờ</b> · vắng nhất khoảng <b>' + low + '–' + (low + 1) + ' giờ</b></div>';
+    if (j.films && j.films.length) { h += '<div class="lvsec">🔥 Đang được xem ngay lúc này</div><div class="lvlst">'; j.films.forEach(function (f) { h += '<div class="it"><span class="tx">' + escR(f.t) + '</span><b>👀 ' + f.n + '</b></div>'; }); h += '</div>'; }
+    var tot = (dv.tv || 0) + (dv.phone || 0) + (dv.tesla || 0) + (dv.pc || 0);
+    if (tot) {
+      var DC = [['tv', 'TV', '#E8B04B'], ['phone', 'Điện thoại', '#5aa9ff'], ['tesla', 'Tesla', '#ff6b8a'], ['pc', 'Máy tính', '#9b8cff']].filter(function (x) { return dv[x[0]]; });
+      h += '<div class="lvsec">📱 Xem bằng gì<small>30 ngày</small></div><div class="lvdev">' + DC.map(function (x) { return '<i style="width:' + (dv[x[0]] / tot * 100).toFixed(1) + '%;background:' + x[2] + '"></i>'; }).join('') + '</div>';
+      h += '<div class="lvlg">' + DC.map(function (x) { return '<span style="--c:' + x[2] + '">' + x[1] + ' ' + Math.round(dv[x[0]] / tot * 100) + '%</span>'; }).join('') + '</div>';
+    }
+    var pk = j.peak, pd = pk ? new Date(pk.ts) : null;
+    h += '<div class="lvrec">' + (pk ? '<div><b>🏆 ' + pk.n + ' người</b>cùng mở app nhiều nhất · ' + pd.getDate() + '/' + (pd.getMonth() + 1) + '</div>' : '') + '<div><b>⏱ ' + String(j.hrs30 || 0).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' giờ</b>cả nhà đã xem phim trong 30 ngày</div></div>';
+    h += '<div class="lvms" data-nh="1">🎧 <b>' + (j.music || 0) + '</b> đang nghe Nhạc Tổng Tài<span>Mở Nhạc ›</span></div>';
+    h += '<div class="lvpriv">Chỉ đếm số người và thiết bị (mỗi hồ sơ trên mỗi máy là 1 người), không hiện tên hay vị trí của ai.</div>';
+    box.innerHTML = '<div class="lvgrab"></div>' + h;
+    var ms = box.querySelector('[data-nh]'); if (ms) ms.onclick = function () { var u = /tongtaitv\.com$/.test(location.hostname) ? 'https://nhac.tongtaitv.com/' : '../nhac/'; try { w.open(u, '_blank'); } catch (e) { location.href = u; } };
+  }
+  function LiveSheet() {
+    var o = d.getElementById('livesheet');
+    if (!o) {
+      o = el('div', 'lvov'); o.id = 'livesheet'; var sh = el('div', 'lvsh'); o.appendChild(sh);
+      o.onclick = function (e) { if (e.target === o) o.classList.remove('on'); };
+      var y0 = 0, dy = 0, dr = false;
+      sh.addEventListener('touchstart', function (e) { if (sh.scrollTop > 0) return; dr = true; y0 = e.touches[0].clientY; dy = 0; sh.style.transition = 'none'; }, { passive: true });
+      sh.addEventListener('touchmove', function (e) { if (!dr) return; dy = Math.max(0, e.touches[0].clientY - y0); sh.style.transform = 'translateY(' + dy + 'px)'; }, { passive: true });
+      sh.addEventListener('touchend', function () { if (!dr) return; dr = false; sh.style.transition = ''; sh.style.transform = ''; if (dy > 90) o.classList.remove('on'); });
+      d.body.appendChild(o);
+    }
+    liveFill(o.querySelector('.lvsh')); livePull();
+    setTimeout(function () { o.classList.add('on'); }, 20);
+  }
   /* ---------- 2.38: Bốc thăm phim (🎲) ---------- */
   var diceAvoid = [];
   function Dice() {
@@ -6882,6 +6951,7 @@
   }
   w.Screens = {
     dice: Dice,
+    liveInit: liveInit,
     addLater: addLater, laterList: laterList, share: shareFilm, fileBkNag: fileBkNag, carMaybe: carMaybe, carOn: carOn,
     folNew: folNew, isFol: isFol,
     sheet: SummarySheet,

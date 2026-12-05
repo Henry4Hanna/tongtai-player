@@ -5,7 +5,7 @@ window.APP_CONFIG = {
 
   // Samsung TV: địa chỉ trang phát video trên GitHub Pages (xem README mục PLAYER_HOST).
   // Android không cần. CHỈ có một dòng PLAYER_HOST trong file này.
-  PLAYER_HOST: 'https://henry4hanna.github.io/tongtaitv/',
+  PLAYER_HOST: 'https://tongtaitv.com/',
 
   REGION: 'VN',
   LANG: 'vi',

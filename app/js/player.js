@@ -427,6 +427,7 @@
       if (w.UI.isMobile()) btns.push({ id: 'send', label: 'Mã QR', svg: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3M14 21h2"/>' });
       else btns.push({ id: 'send', wide: true, label: 'Gửi sang điện thoại', svg: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>' });
     }
+    if (pipOk()) btns.push({ id: 'pip', wide: true, label: pipWin ? 'PIP: đang mở' : 'Cửa sổ nổi (PIP)', on: !!pipWin, svg: '<rect x="2.5" y="4" width="19" height="16" rx="2.5"/><rect x="12" y="11" width="7.5" height="6" rx="1.2" fill="currentColor"/>' });   // 2.51.4
     btns.push({ id: 'sleep', wide: true, label: sleepLabel(), on: sleep.mode !== 'off', svg: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2.5h6"/>' });
     var nowQ = qNow();
     btns.push({ id: 'quality', wide: !w.UI.isMobile(), label: w.UI.isMobile() ? 'Chất lượng' : 'Chất lượng: ' + (qPref() === 'auto' && nowQ ? 'Tự động (' + nowQ + ')' : qLabel(qPref())), svg: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>' });
@@ -1147,6 +1148,7 @@
     setMini(false);
   }
   function close() {
+    if (pipWin) { try { pipWin.close(); } catch (x) { /* bỏ qua */ } pipWin = null; }   // 2.51.4
     if (yterr) { yterr = null; var ym = $('pl-msg'); if (ym) ym.classList.remove('yterr'); }
     if (!isOpen) return;
     if (mini) setMini(false);
@@ -1174,7 +1176,45 @@
     if (cb) cb();
   }
 
+  /* 2.51.4: Cửa sổ nổi (PIP) cho máy tính: Chrome, Cốc Cốc, Edge (Document Picture-in-Picture).
+     Mở một cửa sổ nhỏ luôn nổi trên màn hình, phát tiếp phim đúng chỗ; đóng cửa sổ thì phim về lại app, đúng chỗ. */
+  var pipWin = null;
+  function pipOk() { return isWeb && !w.tizen && !w.AndroidApp && !mob() && ('documentPictureInPicture' in w); }
+  function openPip() {
+    var it = cur(); if (!it || !/^[\w-]{11}$/.test(String(it.id || ''))) { w.UI.toast('Phim này chưa mở cửa sổ nổi được'); return; }
+    var t0 = Math.floor(curT());
+    w.documentPictureInPicture.requestWindow({ width: 560, height: 315 }).then(function (pw) {
+      pipWin = pw;
+      try { yt.pauseVideo(); } catch (x) { /* bỏ qua */ }
+      var pd = pw.document;
+      pd.title = it.title || 'Tổng Tài TV';
+      pd.body.style.cssText = 'margin:0;background:#000;overflow:hidden';
+      var box = pd.createElement('div'); box.id = 'pp'; box.style.cssText = 'position:fixed;inset:0'; pd.body.appendChild(box);
+      var pp = null, lastT = t0;
+      var sc = pd.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api';
+      pw.onYouTubeIframeAPIReady = function () {
+        var vars = { autoplay: 1, controls: 1, rel: 0, modestbranding: 1, playsinline: 1, start: t0, hl: 'vi', cc_lang_pref: 'vi', origin: w.location.origin };
+        pp = new pw.YT.Player('pp', { width: '100%', height: '100%', videoId: it.id, playerVars: vars, events: { onReady: function (e) { try { e.target.playVideo(); } catch (x) { /* bỏ qua */ } } } });
+      };
+      pd.head.appendChild(sc);
+      var tk = setInterval(function () { try { if (pp && pp.getCurrentTime) lastT = pp.getCurrentTime() || lastT; } catch (x) { /* bỏ qua */ } }, 1000);
+      pw.addEventListener('pagehide', function () {
+        clearInterval(tk);
+        try { if (pp && pp.getCurrentTime) lastT = pp.getCurrentTime() || lastT; } catch (x) { /* bỏ qua */ }
+        pipWin = null;
+        $('player').classList.remove('inpip');
+        if (isOpen && cur() === it) { try { yt.seekTo(lastT, true); yt.playVideo(); } catch (x) { /* bỏ qua */ } }
+        if (isOpen) renderBtns();
+        w.UI.toast('Phim đã về lại app');
+      });
+      $('player').classList.add('inpip');
+      renderBtns(); showUi();
+      w.UI.toast('Đang xem trong cửa sổ nổi. Đóng cửa sổ nổi là phim về lại đây', 5000);
+    }).catch(function () { w.UI.toast('Trình duyệt không cho mở cửa sổ nổi'); });
+  }
+
   function press(id) {
+    if (id === 'play' && pipWin) { try { pipWin.close(); } catch (x) { /* bỏ qua */ } return; }   // đang PIP: Phát = đưa phim về lại
     if (id === 'play') toggle();
     else if (id === 'back') seek(-1);
     else if (id === 'fwd') seek(1);
@@ -1186,6 +1226,7 @@
     else if (id === 'skip') { skipVideo(); }
     else if (id === 'sleep') { cycleSleep(); }
     else if (id === 'send') { showSend(); }
+    else if (id === 'pip') { if (pipWin) { try { pipWin.close(); } catch (x) { /* bỏ qua */ } } else openPip(); }
     else if (id === 'fav') {
       var fi = slim(q.series || cur()), fon = w.Store.toggleFav(fi);
       w.UI.toast(fon ? 'Đã thêm vào Danh sách của tôi' : 'Đã bỏ khỏi Danh sách của tôi');

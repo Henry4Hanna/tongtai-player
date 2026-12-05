@@ -2379,7 +2379,7 @@ html.elder.mobile #pl-btns .plb.big.wide { min-width: 72px; padding: 0 12px; }
 html.elder #pl-ui .pl-track { margin: 0 26px; }
 html.elder.mobile #pl-ui .pl-track { margin: 0 18px; }
 /* 2.47.6: số BUILD của file giao diện (app so với config.js; khác thì tự tải lại) — đổi mỗi bản */
-:root { --tt-build: 209; }
+:root { --tt-build: 210; }
 /* 2.47.9: nút xe 🚗 kế bên Sáng/Tối */
 .mobile .mcarbtn { right: 48px !important; }
 .carbtn svg { width: 60%; height: 60%; }
@@ -2604,3 +2604,7 @@ html.light .carlg, html.light .carck { color: #1a1a1a; }
 .carsubp { font-size: 22px; font-weight: 800; color: #7fe0b0; flex: none; }
 html.carsubon #views { padding-top: 100px; }
 html.mobile .carsub { display: none !important; }
+
+/* 2.51.4: đang xem trong cửa sổ nổi (PIP) */
+#player.inpip #yt-host { visibility: hidden; }
+#player.inpip::before { content: "⧉  Đang xem trong cửa sổ nổi (PIP) · Đóng cửa sổ nổi là phim về lại đây"; position: absolute; left: 50%; top: 42%; transform: translate(-50%,-50%); z-index: 3; color: #FFD34D; font-size: 26px; font-weight: 800; text-align: center; max-width: 80%; line-height: 1.5; }

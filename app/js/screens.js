@@ -295,6 +295,21 @@
     v.insertBefore(seg, rows.fresh.wrap);
     v.insertBefore(pills, rows.fresh.wrap);
     v.insertBefore(moodRow(), rows.hot.wrap);   // 2.50.5: Hôm nay bạn muốn… (điện thoại)
+    // 2.51.0: Vì bạn vừa xem «phim» -> phim giống (cùng thể loại, nội dung)
+    (function () {
+      var last = null; try { last = (Store.recent() || []).filter(function (r) { return r.item && r.item.kind !== 'anime' && !r.item.anime; })[0]; } catch (e) { /* bỏ qua */ }
+      if (!last || !Api.similar) return;
+      var it = last.item, sr = UI.row('Vì bạn vừa xem', '');
+      sr.wrap.classList.add('row-because');
+      var rt = sr.wrap.querySelector('.rt'); if (rt) rt.textContent = 'Vì bạn vừa xem “' + String(it.title || '').slice(0, 40) + (String(it.title || '').length > 40 ? '…' : '') + '”';
+      sr.hide(); v.insertBefore(sr.wrap, rows.fresh.wrap);
+      Api.similar(it, 12).then(function (l) {
+        l = l.filter(function (f) { return !Store.isWatched(f.id); });
+        if (l.length < 3) return;
+        sr.cards(l, function (f) { return UI.card(f, cardOpts({})); }); sr.show();
+      }).catch(function () { /* bỏ qua */ });
+    })();
+    d.documentElement.classList.toggle('hideseen', !!Store.pref('hideSeen', false));   // 2.51.0: ẩn phim đã xem ở Trang chủ
     setTimeout(dailyQuote, 2500);   // 2.50.5: câu nói tổng tài hôm nay
     // dòng đếm ngược "Cập nhật phim mới sau … phút"
     var cd = el('span', 'rh cdown', '');
@@ -1766,6 +1781,79 @@
     return view;
   }
 
+  /* ---------- 2.51.0: Thẻ phim đẹp để đăng Facebook, Zalo, Instagram ---------- */
+  function shareCard(item) {
+    var W = 1080, H = 1350, cv = d.createElement('canvas'); cv.width = W; cv.height = H;
+    var g = cv.getContext('2d'), F = '"Be Vietnam Pro", -apple-system, "Segoe UI", Roboto, sans-serif';
+    var id = String(item.id || ''), q = null;
+    try { if (w.Quotes) { var cs = Api.catsOf(item), want = cs.indexOf('Ngọt sủng') >= 0 ? 'ngotsung' : (cs.indexOf('Báo thù') >= 0 || cs.indexOf('Giả nghèo') >= 0) ? 'bado' : (cs.indexOf('Hôn nhân') >= 0 || cs.indexOf('Giả chết') >= 0) ? 'hoihan' : '';
+      var all = []; for (var i = 0; i < w.Quotes.count; i++) { var x = w.Quotes.get(i); if (!want || x.catId === want) all.push(x); }
+      if (all.length) q = all[Math.floor(Math.random() * all.length)]; } } catch (e) { /* bỏ qua */ }
+    function load(src) { return new Promise(function (ok) { var im = new Image(); im.crossOrigin = 'anonymous'; im.onload = function () { ok(im.naturalWidth > 130 ? im : null); }; im.onerror = function () { ok(null); }; im.src = src; }); }
+    function wrap(t, x, y, maxW, lh, maxL, font, color, align) {
+      g.font = font; g.fillStyle = color; g.textAlign = align || 'left';
+      var words = String(t || '').split(/\s+/), line = '', lines = [];
+      words.forEach(function (wd) { var tt = line ? line + ' ' + wd : wd; if (g.measureText(tt).width > maxW && line) { lines.push(line); line = wd; } else line = tt; });
+      if (line) lines.push(line);
+      if (lines.length > maxL) { lines = lines.slice(0, maxL); lines[maxL - 1] = lines[maxL - 1].replace(/\s*\S*$/, '') + '…'; }
+      lines.forEach(function (l, k) { g.fillText(l, x, y + k * lh); }); return y + lines.length * lh;
+    }
+    UI.toast('Đang tạo thẻ phim…', 1500);
+    var poster = /^[\w-]{11}$/.test(id) ? load('https://i.ytimg.com/vi/' + id + '/maxresdefault.jpg').then(function (im) { return im || load('https://i.ytimg.com/vi/' + id + '/hqdefault.jpg'); }) : load(item.thumb || '');
+    Promise.all([poster, load('icon.png'), (d.fonts && d.fonts.ready) || Promise.resolve()]).then(function (r) {
+      var im = r[0], ic = r[1];
+      var bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#3a2410'); bg.addColorStop(0.55, '#120d0a'); bg.addColorStop(1, '#0b0908');
+      g.fillStyle = bg; g.fillRect(0, 0, W, H);
+      var px = 60, py = 150, pw = W - 120, ph = Math.round(pw * 9 / 16);
+      g.save(); g.beginPath(); if (g.roundRect) g.roundRect(px, py, pw, ph, 36); else g.rect(px, py, pw, ph); g.clip();
+      if (im) { var sc = Math.max(pw / im.naturalWidth, ph / im.naturalHeight), iw = im.naturalWidth * sc, ih = im.naturalHeight * sc; g.drawImage(im, px + (pw - iw) / 2, py + (ph - ih) / 2, iw, ih); }
+      else { var pg = g.createLinearGradient(px, py, px + pw, py + ph); pg.addColorStop(0, '#6a3a10'); pg.addColorStop(1, '#2a1a10'); g.fillStyle = pg; g.fillRect(px, py, pw, ph); }
+      g.restore();
+      g.strokeStyle = 'rgba(255,211,77,.7)'; g.lineWidth = 4; g.beginPath(); if (g.roundRect) g.roundRect(px, py, pw, ph, 36); else g.rect(px, py, pw, ph); g.stroke();
+      if (ic) g.drawImage(ic, 60, 46, 76, 76);
+      g.font = '900 46px ' + F; g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText('Tổng Tài', 152, 100); var tw = g.measureText('Tổng Tài ').width; g.fillStyle = '#FFC24A'; g.fillText('TV', 152 + tw, 100);
+      var y = py + ph + 80;
+      y = wrap(item.title, 60, y, W - 120, 66, 3, '900 54px ' + F, '#FFE9B0') + 10;
+      var meta = [item.ch, item.dur ? UI.fmtLong(item.dur) : ''].filter(Boolean).join(' · ');
+      if (meta) { g.font = '600 32px ' + F; g.fillStyle = 'rgba(255,255,255,.6)'; g.fillText(meta, 60, y); y += 70; }
+      if (q) {
+        g.fillStyle = 'rgba(255,211,77,.12)'; var qh = 230; g.beginPath(); if (g.roundRect) g.roundRect(60, y - 10, W - 120, qh, 28); else g.rect(60, y - 10, W - 120, qh); g.fill();
+        g.font = '800 26px ' + F; g.fillStyle = '#FFD34D'; g.fillText('👑  CÂU NÓI CỦA TỔNG TÀI', 96, y + 40);
+        wrap('“' + q.text + '”', 96, y + 100, W - 192, 50, 3, 'italic 700 38px ' + F, '#FFF3D6');
+      }
+      g.fillStyle = '#FFD34D'; g.font = '800 34px ' + F; g.textAlign = 'left'; g.fillText('tongtaitv.com', 60, H - 60);
+      g.fillStyle = 'rgba(255,255,255,.55)'; g.font = '600 28px ' + F; g.textAlign = 'right'; g.fillText('thiết kế Ryan Nguyen', W - 60, H - 60);
+      cardSheet(cv, item);
+    });
+  }
+  function cardSheet(cv, item) {
+    var url = null, blob = null, name = 'TongTaiTV_' + String(item.id || 'phim') + '.png';
+    try { url = cv.toDataURL('image/png'); } catch (e) { UI.toast('Chưa tạo được thẻ phim (hình phim bị chặn)'); return; }
+    var bg = el('div', 'ytsbg'), sh = el('div', 'ytsheet cardsh');
+    var im = el('img', 'cardimg'); im.src = url; im.alt = item.title || '';
+    sh.appendChild(el('div', 'ytsgrab'));
+    sh.appendChild(im);
+    var row = el('div', 'ytsrow'), bs = el('button', 'ytsbtn red'), bd = el('button', 'ytsbtn'), bb = el('button', 'ytsbtn');
+    bs.textContent = '📤 Chia sẻ ảnh'; bd.textContent = '⬇ Lưu ảnh'; bb.textContent = '↩ Quay lại';
+    row.appendChild(bd); row.appendChild(bb);
+    sh.appendChild(bs); sh.appendChild(row);
+    sh.appendChild(el('div', 'ytsnote', 'iPhone: có thể nhấn giữ vào ảnh → Lưu vào Ảnh'));
+    d.body.appendChild(bg); d.body.appendChild(sh);
+    setTimeout(function () { bg.classList.add('on'); sh.classList.add('on'); }, 10);
+    function shut() { bg.classList.remove('on'); sh.classList.remove('on'); setTimeout(function () { bg.remove(); sh.remove(); }, 300); }
+    cv.toBlob(function (b) { blob = b; }, 'image/png');
+    bs.onclick = function () {
+      var si = shareInfo(item);
+      if (blob && navigator.canShare) {
+        var f = new File([blob], name, { type: 'image/png' });
+        if (navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: item.title || 'Tổng Tài TV', text: si ? si.text + ' ' + si.url : '' }).catch(function () {}); return; }
+      }
+      bd.onclick();
+    };
+    bd.onclick = function () { var a = el('a'); a.href = url; a.download = name; d.body.appendChild(a); a.click(); a.remove(); UI.toast('Đã lưu ảnh thẻ phim'); };
+    bb.onclick = shut; bg.onclick = shut;
+  }
+
   /* ---------- Khung link YouTube (bấm hình phim) ---------- */
   function ytSheet(item) {
     var id = String(item.id || ''), vid = /^[\w-]{11}$/.test(id);
@@ -1854,13 +1942,15 @@
     var btns = el('div', 'btns');
     var bPlay = UI.button('Xem ngay', 'gold', function () { doPlay(false); }, UI.ICON_PLAY);
     var bRe = UI.button(isAnime ? 'Xem từ tập 1' : 'Xem từ đầu', '', function () { doPlay(true); });
+    var bQr = ((w.tizen || w.AndroidApp) && shareInfo(item)) ? UI.button('📱 Mã QR', '', function () { var si = shareInfo(item); if (si) push(ShareQR(item, si)); }) : null;   // 2.51.0: TV hiện mã QR, khách quét mở phim trên điện thoại
+    var bCard = (!w.tizen && !w.AndroidApp && item.kind !== 'anime') ? UI.button('🖼 Thẻ chia sẻ', '', function () { shareCard(item); }) : null;   // 2.51.0
     var bSum = (!w.tizen && !w.AndroidApp) ? UI.button('⏱ Tóm tắt', '', function () { SummarySheet(item, function () { doPlay(false); }, null); }) : null;   // 2.50.5
     var bFav = UI.button('Danh sách', '', function () {
       var on = Store.toggleFav(item);
       UI.toast(on ? 'Đã thêm vào danh sách của bạn' : 'Đã bỏ khỏi danh sách');
       favLabel();
     }, UI.ICON_PLUS);
-    btns.appendChild(bPlay); btns.appendChild(bRe); if (bSum) btns.appendChild(bSum); btns.appendChild(bFav);
+    btns.appendChild(bPlay); btns.appendChild(bRe); if (bSum) btns.appendChild(bSum); if (bCard) btns.appendChild(bCard); if (bQr) btns.appendChild(bQr); btns.appendChild(bFav);
     if (canFollow(item)) {   // 2.40
       folSeen(item);
       var bBell = UI.button('', 'bell', function () {
@@ -2308,6 +2398,9 @@
       var n = Object.keys(limAll()).filter(function (k) { return limOf(k); }).length;
       return { t: n ? n + ' hồ sơ có giới hạn' : 'Chưa đặt', on: !!n };
     }, function () { withPin('đặt giới hạn giờ xem', function () { setTimeout(function () { push(LimitList()); }, 30); }); });
+    row('Ẩn phim đã xem hết ở Trang chủ', 'Phim đã xem hết (dấu ✓ Đã xem) không hiện ở Trang chủ, đỡ bấm nhầm phim cũ. Tìm kiếm và Lịch sử vẫn thấy', function () {
+      return { t: Store.pref('hideSeen', false) ? 'Bật' : 'Tắt', on: !!Store.pref('hideSeen', false) };
+    }, function (paint) { var on = !Store.pref('hideSeen', false); Store.setPref('hideSeen', on); d.documentElement.classList.toggle('hideseen', on); paint(); UI.toast(on ? 'Đã ẩn phim đã xem ở Trang chủ' : 'Trang chủ hiện lại phim đã xem'); });   // 2.51.0
     row('Huy hiệu thành tích', '12 huy hiệu vàng · bạc · đồng của hồ sơ này: đoán nhạc, câu đố, ngủ sớm, chuỗi ngày…', function () {
       return { t: (w.Badges ? w.Badges.count(Store.profile()) : 0) + ' / 12 · Xem', on: true };
     }, function () { push(BadgeShelf()); });
@@ -6515,7 +6608,7 @@
     v.classList.add('glogin');
     var box = el('div', 'gbox shbox');
     box.appendChild(el('div', 'gt', '↗ Chia sẻ phim'));
-    box.appendChild(el('div', 'gs', 'Quét mã bằng điện thoại, mở link rồi bấm Chia sẻ trong YouTube để gửi qua Messenger, Zalo…'));
+    box.appendChild(el('div', 'gs', 'Quét mã bằng camera điện thoại để mở phim này trên điện thoại, rồi gửi qua Messenger, Zalo…'));
     var qr = el('div', 'shqr'); qr.innerHTML = (w.QR && w.QR.svg(s.url, 320)) || ''; box.appendChild(qr);
     box.appendChild(el('div', 'shtx', s.text));
     box.appendChild(el('div', 'shurl', s.url));

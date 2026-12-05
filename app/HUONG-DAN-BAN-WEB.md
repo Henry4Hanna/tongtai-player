@@ -324,6 +324,7 @@ Lỗi Google “Access blocked … has not completed the Google verification pro
 - **Bản 2.38.1:** điện thoại có **phim thu nhỏ**: đang xem bấm nút **⌄** (cạnh ✕ Đóng) hoặc vuốt xuống. Phim thu vào góc, vẫn chạy khi lướt app. Chạm để phóng to, kéo để dời góc, ✕ để tắt.
 - **Bản 2.38.3:** trang Nhạc kiểu karaoke: câu đang hát ở giữa màn hình giờ **màu vàng** như logo (trước là chữ trắng).
 - **Bản 2.38.4:** màn hình chờ nét hơn (ảnh bìa lớn nhất), sửa chiếc lá trên logo có lúc hiện to, bỏ báo lỗi webapis.js. Bản Samsung đổi mã gói thành **TongTaiTV2** (`config.xml`).
+- **Bản 2.51.0:** Trang chủ có hàng “Vì bạn vừa xem …” gợi ý phim cùng kiểu (cùng thể loại, nội dung). Cài đặt → “Ẩn phim đã xem hết ở Trang chủ”. Trang phim có nút 🖼 Thẻ chia sẻ: tạo ảnh đẹp có hình phim, tên phim, câu nói tổng tài, logo tongtaitv.com để đăng Facebook, Zalo. TV: trang phim có nút 📱 Mã QR, khách quét bằng điện thoại là mở đúng phim.
 - **Bản 2.50.11:** Không còn hiện khung đỏ “Lỗi: Script error” khi thư viện của Google đăng nhập hoặc YouTube báo lỗi (thường do tên miền mới chưa được thêm vào Google Cloud).
 - **Bản 2.50.10:** iPhone: thêm Tổng Tài TV hoặc trang Remote TV (thông báo) vào màn hình chính giờ có biểu tượng vương miện vàng. Mở từ biểu tượng là vào thẳng app.
 - **Bản 2.50.9:** tongtaitv.com có trang giới thiệu app (mở app, nghe nhạc, xem thử, dùng trên máy nào). Chia sẻ phim trên tongtaitv.com dùng link ngắn xem.tongtaitv.com/… — gửi qua iMessage, Zalo, Messenger hiện hình bìa và tên phim, bấm vào mở thẳng phim trong app (cần worker xem.tongtaitv.com).

@@ -2379,7 +2379,7 @@ html.elder.mobile #pl-btns .plb.big.wide { min-width: 72px; padding: 0 12px; }
 html.elder #pl-ui .pl-track { margin: 0 26px; }
 html.elder.mobile #pl-ui .pl-track { margin: 0 18px; }
 /* 2.47.6: số BUILD của file giao diện (app so với config.js; khác thì tự tải lại) — đổi mỗi bản */
-:root { --tt-build: 205; }
+:root { --tt-build: 206; }
 /* 2.47.9: nút xe 🚗 kế bên Sáng/Tối */
 .mobile .mcarbtn { right: 48px !important; }
 .carbtn svg { width: 60%; height: 60%; }
@@ -2573,3 +2573,8 @@ html:not(.mobile) .sumbt { gap: 16px; margin-top: 16px; }
 html:not(.mobile) .sumb { height: 84px; border-radius: 42px; font-size: 30px; }
 html:not(.mobile) .sumsimw .sumsimh { font-size: 26px; margin-top: 24px; }
 html:not(.mobile) .sumsct { font-size: 19px; max-height: 50px; }
+
+/* 2.51.0: Thẻ phim để chia sẻ; ẩn phim đã xem ở Trang chủ */
+.cardsh { max-height: 92vh; overflow-y: auto; }
+.cardimg { display: block; width: 100%; max-width: 360px; margin: 0 auto; border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.5); -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; }
+html.hideseen .homev .seen { display: none !important; }

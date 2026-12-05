@@ -324,6 +324,7 @@ Lỗi Google “Access blocked … has not completed the Google verification pro
 - **Bản 2.38.1:** điện thoại có **phim thu nhỏ**: đang xem bấm nút **⌄** (cạnh ✕ Đóng) hoặc vuốt xuống. Phim thu vào góc, vẫn chạy khi lướt app. Chạm để phóng to, kéo để dời góc, ✕ để tắt.
 - **Bản 2.38.3:** trang Nhạc kiểu karaoke: câu đang hát ở giữa màn hình giờ **màu vàng** như logo (trước là chữ trắng).
 - **Bản 2.38.4:** màn hình chờ nét hơn (ảnh bìa lớn nhất), sửa chiếc lá trên logo có lúc hiện to, bỏ báo lỗi webapis.js. Bản Samsung đổi mã gói thành **TongTaiTV2** (`config.xml`).
+- **Bản 2.51.3:** Bản web (tongtaitv.com) đọc danh sách kênh ngay trên cùng trang: kênh thêm trong trang quản trị hiện đủ (trước đó máy có thể giữ danh sách cũ, ví dụ 47 thay vì 60 kênh).
 - **Bản 2.51.2:** Chế độ xe Tesla: bỏ hàng menu trên cùng; đầu trang xe có logo, giờ, nút sáng/tối, hồ sơ, Thoát chế độ xe. Vào Nhạc, Lịch sử, Top 10… có thanh 🏠 Trang xe · ‹ Quay lại chữ to. Quay lại hay Trang chủ đều về trang xe, chỉ thoát khi bấm “Thoát chế độ xe”.
 - **Bản 2.51.1:** Tóm tắt trên máy tính nhỏ gọn lại. Nút “Đã xem” bỏ dấu ✓ thừa. iPhone: menu Chất lượng ghi rõ YouTube tự chọn chất lượng theo mạng (app không ép được trên iPhone).
 - **Bản 2.51.0:** Trang chủ có hàng “Vì bạn vừa xem …” gợi ý phim cùng kiểu (cùng thể loại, nội dung). Cài đặt → “Ẩn phim đã xem hết ở Trang chủ”. Trang phim có nút 🖼 Thẻ chia sẻ: tạo ảnh đẹp có hình phim, tên phim, câu nói tổng tài, logo tongtaitv.com để đăng Facebook, Zalo. TV: trang phim có nút 📱 Mã QR, khách quét bằng điện thoại là mở đúng phim.

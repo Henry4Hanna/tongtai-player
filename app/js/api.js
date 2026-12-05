@@ -443,7 +443,9 @@
     if (sharedP) return sharedP;
     var host = String(C.PLAYER_HOST || '').trim(), url = '';
     var saved = Store.keep('shared') || null;
+    var webSame = /^https?:/.test(w.location.protocol) && !w.AndroidApp && !w.tizen && /\/app\/?(index\.html)?$/.test(w.location.pathname || '');
     if (C.CHANNELS_JSON) url = C.CHANNELS_JSON;
+    else if (webSame) url = '../channels.json';   // 2.51.3: bản web (tongtaitv.com, github.io): lấy cùng trang, khỏi bị chặn khi github.io chuyển sang tên miền riêng
     else if (host) url = host + (host.slice(-1) === '/' ? '' : '/') + 'channels.json';
     else if (/^https?:/.test(w.location.protocol) && !w.AndroidApp) url = '../channels.json';   // bản trình duyệt trên GitHub Pages
     if (!url) { sharedP = Promise.resolve(saved ? saved.map : {}); return sharedP; }

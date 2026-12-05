@@ -42,9 +42,10 @@
     Nav.cur = null;
     setActiveTab(id);
     elderMark();   // 2.43
-    if (id === 'home' && elderOn()) { mount(ElderHome()); return; }
+    if (id === 'home' && elderOn()) { mount(ElderHome()); if (carActive) push(Car()); return; }
     var b = { home: Home, chans: Chans, cats: Cats, music: function () { return w.MusicPage.open(); }, search: function () { return Search(); }, history: History, guide: Guide, info: Info, settings: SettingsScreen }[id];
     mount(b());
+    if (carActive && id === 'home') push(Car());   // 2.51.2: chế độ xe: Trang chủ = trang xe
   }
 
   function push(view) { mount(view); }
@@ -78,6 +79,7 @@
   var backAt = 0;
   // Về trang chủ từ bất kỳ đâu (OK 2 lần liên tục)
   function home() {
+    if (carActive) { carHome(); return; }   // 2.51.2
     while (S.stack.length > 1) {
       var v = S.stack.pop();
       if (v.el.parentNode) v.el.parentNode.removeChild(v.el);
@@ -90,6 +92,10 @@
 
   function back() {
     var top = current();
+    if (carActive && !(top && top.name === 'who')) {   // 2.51.2: chế độ xe: Quay lại luôn về trang xe, không ra trang chủ thường
+      if (top && top.name === 'car') return;
+      if (S.stack.length <= 1) { carHome(); return; }
+    }
     if (top && top.name === 'who' && top.startup) return;   // lúc mở app: phải chọn hồ sơ
     if (top && top.onBeforeBack) { try { if (top.onBeforeBack() === false) return; } catch (e) { /* bỏ qua */ } }   // màn hình muốn hỏi trước khi rời (ví dụ chưa lưu)
     setTimeout(updateLock, 0);
@@ -6625,13 +6631,45 @@
     if (m === 'on') return true;
     return /Tesla\//i.test(navigator.userAgent || '') || /[?&]car=1/.test(location.search || '');
   }
+  /* 2.51.2: chế độ xe giữ suốt: ẩn hàng menu trên, có thanh "🏠 Trang xe · ‹ Quay lại" ở các trang con */
+  var carActive = false, carBar = null;
+  function carSet(on) {
+    carActive = !!on;
+    d.documentElement.classList.toggle('carmode', carActive);
+    if (carActive && !carBar) {
+      carBar = el('div', 'carsub');
+      var h = el('div', 'carsubb gold', '🏠 Trang xe'); h.onclick = function (e) { e.stopPropagation(); if (Player.isOpen()) Player.close(); carHome(); };
+      var bk = el('div', 'carsubb', '‹ Quay lại'); bk.onclick = function (e) { e.stopPropagation(); back(); };
+      carBar.appendChild(h); carBar.appendChild(bk); carBar.appendChild(el('div', 'carsubt', ''));
+      carBar.appendChild(el('div', 'carsubp', '🚗 Chế độ xe'));
+      d.body.appendChild(carBar);
+      setInterval(paintCarBar, 300);
+    }
+    paintCarBar();
+  }
+  var CARN = { home: '🏠 Trang chủ', chans: '📺 Kênh', cats: '🗂 Danh mục', music: '🎵 Nhạc', search: '🔍 Tìm kiếm', history: '📋 Lịch sử', guide: '❓ Hướng dẫn', info: 'ℹ️ Thông tin', settings: '⚙️ Cài đặt', who: '👤 Hồ sơ' };
+  function paintCarBar() {
+    if (!carBar) return;
+    var c = current(), on = carActive && c && c.name !== 'car' && !(Player.isOpen() && !(Player.isMini && Player.isMini()));
+    carBar.style.display = on ? '' : 'none';
+    d.documentElement.classList.toggle('carsubon', !!on);
+    if (on) { var t = carBar.querySelector('.carsubt'), tx = (c.el.querySelector('.eptt') || c.el.querySelector('.pagehead') || {}).textContent || CARN[c.name] || CARN[S.tab] || ''; tx = String(tx).slice(0, 40); if (t.textContent !== tx) t.textContent = tx; }
+  }
+  function carHome() { goTab('home'); }
   function Car() {
     var v = UI.view();
     v.classList.add('carv');
+    carSet(true);
     var hd = el('div', 'carhd');
+    var lg = el('div', 'carlg'); lg.innerHTML = '<img src="icon.png" alt="">Tổng Tài <b>TV</b>'; hd.appendChild(lg);
     hd.appendChild(el('span', 'carpill', '🚗 Chế độ xe'));
-    hd.appendChild(el('span', 'carhint', 'Nút to cho màn hình xe'));
-    function carExit() { try { sessionStorage.setItem('carExit', '1'); } catch (e) { /* bỏ qua */ } back(); UI.toast('Đã thoát chế độ xe (mở lại app sẽ vào lại). Tắt hẳn: Cài đặt → Chế độ xe hơi'); }
+    hd.appendChild(el('span', 'carsp', ''));
+    var ck = el('span', 'carck', ''); hd.appendChild(ck);
+    (function tick() { if (!d.body.contains(v) && ck.textContent) return; var n = new Date(), h = n.getHours(); ck.textContent = ((h % 12) || 12) + ':' + ('0' + n.getMinutes()).slice(-2) + (h < 12 ? ' AM' : ' PM'); setTimeout(tick, 20000); })();
+    var th = el('div', 'carico f', isLight() ? '🌙' : '☀️'); th._ok = function () { toggleTheme(); th.textContent = isLight() ? '🌙' : '☀️'; }; th.onclick = th._ok; hd.appendChild(th);
+    var pf = el('div', 'carav f'); try { var pr = profileOf(Store.profile()); if (pr) pf.appendChild(avatar(pr, 'caravi')); else pf.textContent = '👤'; } catch (e) { pf.textContent = '👤'; }
+    pf._ok = function () { push(Who(false)); }; pf.onclick = pf._ok; hd.appendChild(pf);
+    function carExit() { try { sessionStorage.setItem('carExit', '1'); } catch (e) { /* bỏ qua */ } carSet(false); goTab('home'); UI.toast('Đã thoát chế độ xe (mở lại app sẽ vào lại). Tắt hẳn: Cài đặt → Chế độ xe hơi'); }
     var bx = el('div', 'carexit f', '✕ Thoát chế độ xe'); bx._ok = carExit; bx.onclick = carExit;   // 2.48.0: nút thoát lên góc trên
     hd.appendChild(bx);
     v.appendChild(hd);
@@ -6657,7 +6695,8 @@
     top.appendChild(card); top.appendChild(side); v.appendChild(top);
     var row = el('div', 'carrow');
     // 2.48.0: thêm Phim mới và Top 10 (danh sách nút to, giống chế độ ông bà)
-    function carList(k, t, sub) { var lv = ElderList(t, sub, elderSrc(k), false); lv.el.classList.add('carlist'); push(lv); }
+    var carT = 0;
+    function carList(k, t, sub) { if (Date.now() - carT < 800) return; carT = Date.now(); var lv = ElderList(t, sub, elderSrc(k), false); lv.el.classList.add('carlist'); push(lv); }
     [['🆕', 'Phim mới', function () { carList('new', '🆕 Phim mới', 'Mới ra mấy ngày nay'); }],
      ['🏆', 'Top 10', function () { carList('top', '🏆 Top 10', 'Hay nhất tuần'); }],
      ['🎵', 'Nhạc', function () { goTab('music'); }],

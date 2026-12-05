@@ -2379,7 +2379,7 @@ html.elder.mobile #pl-btns .plb.big.wide { min-width: 72px; padding: 0 12px; }
 html.elder #pl-ui .pl-track { margin: 0 26px; }
 html.elder.mobile #pl-ui .pl-track { margin: 0 18px; }
 /* 2.47.6: số BUILD của file giao diện (app so với config.js; khác thì tự tải lại) — đổi mỗi bản */
-:root { --tt-build: 207; }
+:root { --tt-build: 208; }
 /* 2.47.9: nút xe 🚗 kế bên Sáng/Tối */
 .mobile .mcarbtn { right: 48px !important; }
 .carbtn svg { width: 60%; height: 60%; }
@@ -2582,3 +2582,25 @@ html.hideseen .homev .seen { display: none !important; }
 
 /* 2.51.1: ghi chú chất lượng trên iPhone */
 .pmn { font-size: 13px; line-height: 1.45; color: rgba(255,255,255,.7); padding: 6px 14px 10px; max-width: 300px; }
+
+/* 2.51.2: Chế độ xe Tesla giữ suốt: ẩn hàng menu trên; đầu trang xe có logo, giờ, sáng/tối, hồ sơ; trang con có thanh Trang xe / Quay lại */
+html.carmode #topbar { display: none !important; }
+html.carmode #webback:not(.inplayer) { display: none !important; }
+html.carmode .carv { padding-top: 6px !important; }
+.carhd { align-items: center; gap: 16px; }
+.carlg { display: flex; align-items: center; gap: 12px; font-size: 32px; font-weight: 900; color: #fff; }
+.carlg img { width: 54px; height: 54px; border-radius: 14px; }
+.carlg b { color: #FFC24A; }
+.carsp { flex: 1; }
+.carck { font-size: 32px; font-weight: 800; color: #fff; margin-right: 4px; }
+.carico, .carav { width: 68px; height: 68px; border-radius: 50%; background: rgba(255,255,255,.1); display: flex; align-items: center; justify-content: center; font-size: 30px; cursor: pointer; overflow: hidden; flex: none; }
+.carav { box-shadow: 0 0 0 3px #FFC24A; }
+.carav .caravi, .carav > * { width: 100%; height: 100%; }
+html.light .carlg, html.light .carck { color: #1a1a1a; }
+.carsub { position: fixed; left: 0; right: 0; top: 0; z-index: 60; display: flex; align-items: center; gap: 16px; padding: 14px 32px; background: rgba(13,11,16,.97); border-bottom: 1px solid rgba(255,255,255,.08); }
+.carsubb { height: 72px; padding: 0 30px; border-radius: 36px; background: rgba(255,255,255,.12); color: #fff; font-size: 28px; font-weight: 900; display: flex; align-items: center; cursor: pointer; flex: none; }
+.carsubb.gold { background: linear-gradient(90deg,#FFC24A,#F08A1C); color: #1a1206; }
+.carsubt { font-size: 32px; font-weight: 900; color: #fff; margin-left: 8px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.carsubp { font-size: 22px; font-weight: 800; color: #7fe0b0; flex: none; }
+html.carsubon #views { padding-top: 100px; }
+html.mobile .carsub { display: none !important; }

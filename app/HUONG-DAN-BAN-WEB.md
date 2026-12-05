@@ -324,6 +324,7 @@ Lỗi Google “Access blocked … has not completed the Google verification pro
 - **Bản 2.38.1:** điện thoại có **phim thu nhỏ**: đang xem bấm nút **⌄** (cạnh ✕ Đóng) hoặc vuốt xuống. Phim thu vào góc, vẫn chạy khi lướt app. Chạm để phóng to, kéo để dời góc, ✕ để tắt.
 - **Bản 2.38.3:** trang Nhạc kiểu karaoke: câu đang hát ở giữa màn hình giờ **màu vàng** như logo (trước là chữ trắng).
 - **Bản 2.38.4:** màn hình chờ nét hơn (ảnh bìa lớn nhất), sửa chiếc lá trên logo có lúc hiện to, bỏ báo lỗi webapis.js. Bản Samsung đổi mã gói thành **TongTaiTV2** (`config.xml`).
+- **Bản 2.51.6:** Trang phim (điện thoại, máy tính): các nút phụ gọn thành lưới ô đều nhau, icon trên chữ dưới (Danh sách, Thích, Không thích, Đã xem, Bình luận, Thẻ chia sẻ, Gửi cho, Thích kênh); nút đang bật viền vàng. TV giữ như cũ.
 - **Bản 2.51.5:** Sửa lỗi thiếu kênh (ví dụ 47 thay vì 60): mở app là lấy ngay danh sách kênh mới nhất từ trang quản trị; máy đầy bộ nhớ trình duyệt thì tự dọn bộ đệm phim để lưu danh sách kênh.
 - **Bản 2.51.4:** Máy tính (Chrome, Cốc Cốc, Edge): khi xem phim có nút “Cửa sổ nổi (PIP)” — phim ra cửa sổ nhỏ luôn nổi trên màn hình, làm việc khác vẫn xem tiếp. Đóng cửa sổ nổi là phim về lại app đúng chỗ.
 - **Bản 2.51.3:** Bản web (tongtaitv.com) đọc danh sách kênh ngay trên cùng trang: kênh thêm trong trang quản trị hiện đủ (trước đó máy có thể giữ danh sách cũ, ví dụ 47 thay vì 60 kênh).

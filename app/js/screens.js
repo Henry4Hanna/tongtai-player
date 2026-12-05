@@ -1788,6 +1788,62 @@
   }
 
   /* ---------- 2.51.0: Thẻ phim đẹp để đăng Facebook, Zalo, Instagram ---------- */
+  /* 2.51.6: nút phụ trang chi tiết thành lưới ô (icon trên, chữ dưới) — chỉ bản web */
+  var TILE_IC = {
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    check: '<path d="M5 12l5 5 9-10"/>',
+    saved: '<path d="M6 3h12v18l-6-4.5L6 21z"/>',
+    heart: '<path d="M12 20s-7-4.4-9.3-8.8C1 7.8 3.2 4.5 6.8 4.5c2.2 0 3.6 1.2 5.2 3 1.6-1.8 3-3 5.2-3 3.6 0 5.8 3.3 4.1 6.7C19 15.6 12 20 12 20z"/>',
+    down: '<path d="M7 4h10l2 9h-6l1 5c0 1.5-2 2-2.5.5L8 13H4V4z"/>',
+    cmt: '<path d="M4 5h16v11H9l-5 4z"/>',
+    card: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/>',
+    mail: '<path d="M3 6h18v12H3z"/><path d="M3 6l9 7 9-7"/>',
+    star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+    re: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/>',
+    qr: '<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2h-2zM18 18h2v2h-2z"/>'
+  };
+  function tileSvg(k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' + (TILE_IC[k] || '') + '</svg>'; }
+  function tileShort(t) {
+    t = String(t || '').replace(/^[^A-Za-zÀ-ỹĐđ]+/, '').replace(/\s*✓$/, '');
+    var map = { 'Thích kênh này': 'Thích kênh', 'Kênh yêu thích': 'Kênh đã thích', 'Đánh dấu đã xem': 'Đã xem', 'Theo dõi tập mới': 'Theo dõi' };
+    return map[t] || t;
+  }
+  function tileKind(b, t) {
+    if (/favch/.test(b.className)) return 'star';
+    if (/bell/.test(b.className)) return 'bell';
+    if (/Đã lưu/.test(t)) return 'saved';
+    if (/Danh sách/.test(t)) return 'plus';
+    if (/Không thích/.test(t)) return 'down';
+    if (/Thích/.test(t)) return 'heart';
+    if (/xem/i.test(t) && /Đã|dấu/.test(t)) return 'check';
+    if (/Bình luận/.test(t)) return 'cmt';
+    if (/Thẻ/.test(t)) return 'card';
+    if (/Gửi/.test(t)) return 'mail';
+    if (/Mã QR/.test(t)) return 'qr';
+    if (/từ đầu|tập 1/.test(t)) return 're';
+    return '';
+  }
+  function tileBtns(btns, bPlay, bSum) {
+    btns.classList.add('dtbtns');
+    var grid = el('div', 'dtiles'), list = [].slice.call(btns.children);
+    list.forEach(function (b) {
+      if (b === bPlay || b === bSum) return;
+      var lb = b.querySelector('.blabel'), t = lb ? lb.textContent : '', k = tileKind(b, t);
+      b.classList.add('tile');
+      var ic = b.querySelector('.bico');
+      if (!ic) { ic = el('span', 'bico'); b.insertBefore(ic, b.firstChild); }
+      ic.innerHTML = tileSvg(k); b.setAttribute('data-k', k);
+      if (lb) lb.textContent = tileShort(t);
+      var orig = b.setLabel;
+      b.setLabel = function (x) { orig(tileShort(x)); var k2 = tileKind(b, x); if (k2) { b.querySelector('.bico').innerHTML = tileSvg(k2); b.setAttribute('data-k', k2); } };
+      grid.appendChild(b);
+    });
+    var ORD = ['re', 'plus', 'heart', 'down', 'check', 'cmt', 'bell', 'card', 'mail', 'star', 'qr'];
+    [].slice.call(grid.children).sort(function (a, c) { var x = function (e) { var k = e.getAttribute('data-k'); if (k === 'saved') k = 'plus'; var i = ORD.indexOf(k); return i < 0 ? 99 : i; }; return x(a) - x(c); }).forEach(function (e) { grid.appendChild(e); });
+    btns.appendChild(grid);
+  }
+
   function shareCard(item) {
     var W = 1080, H = 1350, cv = d.createElement('canvas'); cv.width = W; cv.height = H;
     var g = cv.getContext('2d'), F = '"Be Vietnam Pro", -apple-system, "Segoe UI", Roboto, sans-serif';
@@ -2000,6 +2056,7 @@
       btns.appendChild(UI.button('Bình luận', '', function () { push(Comments(item)); },
         '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>'));
     }
+    if (!w.tizen && !w.AndroidApp) tileBtns(btns, bPlay, bSum);   // 2.51.6: trang chi tiết dạng lưới ô gọn
     info.appendChild(btns);
     top.appendChild(info);
     v.appendChild(top);
@@ -2024,7 +2081,8 @@
     function favLabel() {
       var on = Store.isFav(item);
       bFav.setLabel(on ? 'Đã lưu' : 'Danh sách');
-      bFav.querySelector('.bico').innerHTML = on ? UI.ICON_CHECK : UI.ICON_PLUS;
+      if (!bFav.classList.contains('tile')) bFav.querySelector('.bico').innerHTML = on ? UI.ICON_CHECK : UI.ICON_PLUS;
+      else bFav.classList.toggle('on', on);
     }
 
     function resumeInfo() {

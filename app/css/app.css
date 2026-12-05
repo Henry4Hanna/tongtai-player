@@ -2379,7 +2379,7 @@ html.elder.mobile #pl-btns .plb.big.wide { min-width: 72px; padding: 0 12px; }
 html.elder #pl-ui .pl-track { margin: 0 26px; }
 html.elder.mobile #pl-ui .pl-track { margin: 0 18px; }
 /* 2.47.6: số BUILD của file giao diện (app so với config.js; khác thì tự tải lại) — đổi mỗi bản */
-:root { --tt-build: 211; }
+:root { --tt-build: 212; }
 /* 2.47.9: nút xe 🚗 kế bên Sáng/Tối */
 .mobile .mcarbtn { right: 48px !important; }
 .carbtn svg { width: 60%; height: 60%; }
@@ -2608,3 +2608,22 @@ html.mobile .carsub { display: none !important; }
 /* 2.51.4: đang xem trong cửa sổ nổi (PIP) */
 #player.inpip #yt-host { visibility: hidden; }
 #player.inpip::before { content: "⧉  Đang xem trong cửa sổ nổi (PIP) · Đóng cửa sổ nổi là phim về lại đây"; position: absolute; left: 50%; top: 42%; transform: translate(-50%,-50%); z-index: 3; color: #FFD34D; font-size: 26px; font-weight: 800; text-align: center; max-width: 80%; line-height: 1.5; }
+
+/* 2.51.6: trang chi tiết — nút phụ dạng lưới ô */
+.dinfo .btns.dtbtns { flex-wrap: wrap; gap: 14px; }
+.dtiles { flex: 1 0 100%; display: grid; grid-template-columns: repeat(auto-fill, 128px); gap: 12px; }
+.btn.tile { flex-direction: column; justify-content: center; gap: 6px; height: 96px; padding: 0 6px; border-radius: 20px; font-size: 16px; font-weight: 600; background: rgba(var(--fg-rgb),.07); border: 1px solid rgba(var(--fg-rgb),.13); color: rgba(var(--fg-rgb),.82); white-space: nowrap; margin: 0 !important; }
+.btn.tile .bico svg { width: 30px; height: 30px; }
+.btn.tile .blabel { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.btn.tile.on { background: rgba(232,176,75,.14); border-color: #E8B04B; color: #FFD38A; }
+.btn.tile.on[data-k="heart"] .bico path, .btn.tile.on[data-k="saved"] .bico path, .btn.tile.on[data-k="star"] .bico path, .btn.tile.on[data-k="down"] .bico path { fill: currentColor; }
+.btn.tile.focus { outline: 3px solid var(--ring); outline-offset: 2px; transform: scale(1.03); }
+.mobile .dinfo .btns.dtbtns { gap: 10px; flex-wrap: wrap; justify-content: stretch; }
+.mobile .dinfo .btns.dtbtns > .btn.gold { order: 0; width: auto; flex: 1 1 0; margin: 0; }
+.mobile .dinfo .btns.dtbtns > .btn:not(.tile):not(.gold) { height: 50px; font-size: 16px; padding: 0 16px; border-radius: 25px; margin: 0; }
+.mobile .dtiles { grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 4px; }
+.mobile .btn.tile { height: 66px; border-radius: 15px; font-size: 12px; gap: 5px; padding: 0 2px; }
+.mobile .btn.tile .bico svg { width: 22px; height: 22px; }
+.mobile .dinfo .btns.dtbtns .btn.tile { background: rgba(var(--fg-rgb),.07); border: 1px solid rgba(var(--fg-rgb),.13); }
+.mobile .dinfo .btns.dtbtns .btn.tile.on { background: rgba(232,176,75,.14); border-color: #E8B04B; }
+.nogap .dtiles > * + * { margin-left: 0 !important; }

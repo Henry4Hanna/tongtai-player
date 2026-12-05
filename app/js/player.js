@@ -204,6 +204,7 @@
       if (qp !== 'auto' && yt && yt.setPlaybackQuality) yt.setPlaybackQuality(qp);   // vẫn gửi gợi ý, đề phòng YouTube còn nghe
     } catch (x) { /* bỏ qua */ }
     if (tell) {
+      if (isIOS() && qp !== 'auto') { w.UI.toast('iPhone: YouTube tự chọn chất lượng theo mạng, app không ép được ' + qLabel(qp) + '. Dùng Wi-Fi mạnh để rõ hơn', 6000); return; }
       w.UI.toast('Đang chuyển sang ' + qLabel(qp) + '… YouTube cần vài giây');
       [3500, 8000].forEach(function (ms, i) {
         setTimeout(function () {
@@ -254,6 +255,11 @@
     var now = qNow();
     h.textContent = 'Chất lượng' + (now ? ' · đang phát ' + now : '');
     m.appendChild(h);
+    if (isIOS()) {   // 2.51.1: iPhone/iPad: YouTube tự chọn chất lượng theo mạng, app không ép được
+      var nt = d.createElement('div'); nt.className = 'pmn';
+      nt.textContent = 'iPhone: YouTube tự chọn chất lượng theo tốc độ mạng. Dùng Wi-Fi mạnh để có 720p–1080p, hoặc bấm “Gửi sang điện thoại → Mở YouTube” để chọn trong app YouTube.';
+      m.appendChild(nt);
+    }
     QUALITIES.forEach(function (o, i) {
       var r = d.createElement('div');
       r.className = 'pmi' + (i === menuIdx ? ' focus' : '') + (o.id === qPref() ? ' on' : '');
@@ -1045,6 +1051,7 @@
      Nút ⌄ cạnh ✕ Đóng (hoặc vuốt xuống): phim thu vào góc, vẫn chạy, lướt app tiếp. Chạm để phóng to, kéo để dời góc. */
   var mini = false, miniCorner = { x: 'r', y: 'b' };
   function mob() { return d.documentElement.classList.contains('mobile'); }
+  function isIOS() { var u = navigator.userAgent || ''; return /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1); }
   function ensureMiniUI() {
     var p = $('player'); if (!p) return;
     if (!$('pl-min')) {

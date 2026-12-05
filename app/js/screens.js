@@ -2061,7 +2061,7 @@
       favLabel();
       if (bSeen) {
         var sn = Store.isWatched(item.id);
-        bSeen.setLabel(sn ? 'Đã xem ✓' : 'Đánh dấu đã xem');
+        bSeen.setLabel(sn ? 'Đã xem' : 'Đánh dấu đã xem');
         bSeen.classList.toggle('on', sn);
         if (sn && !r) bRe.style.display = '';
       }

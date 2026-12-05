@@ -2379,7 +2379,7 @@ html.elder.mobile #pl-btns .plb.big.wide { min-width: 72px; padding: 0 12px; }
 html.elder #pl-ui .pl-track { margin: 0 26px; }
 html.elder.mobile #pl-ui .pl-track { margin: 0 18px; }
 /* 2.47.6: số BUILD của file giao diện (app so với config.js; khác thì tự tải lại) — đổi mỗi bản */
-:root { --tt-build: 212; }
+:root { --tt-build: 213; }
 /* 2.47.9: nút xe 🚗 kế bên Sáng/Tối */
 .mobile .mcarbtn { right: 48px !important; }
 .carbtn svg { width: 60%; height: 60%; }
@@ -2627,3 +2627,31 @@ html.mobile .carsub { display: none !important; }
 .mobile .dinfo .btns.dtbtns .btn.tile { background: rgba(var(--fg-rgb),.07); border: 1px solid rgba(var(--fg-rgb),.13); }
 .mobile .dinfo .btns.dtbtns .btn.tile.on { background: rgba(232,176,75,.14); border-color: #E8B04B; }
 .nogap .dtiles > * + * { margin-left: 0 !important; }
+
+/* 2.51.7: Tóm tắt (ⓘ) trên màn hình ngang lớn — máy tính, Tesla: khung gọn giữa màn hình, thấy hết không cần cuộn */
+.sumov .sumsh.wide, html:not(.mobile) .sumov .sumsh.wide { font-size: clamp(13px, 1.3vw, 19px); font-size: max(13px, min(1.3vw, 2.1vh, 19px)); }
+html .sumov .sumsh.wide.wide { top: 50%; bottom: auto; left: 50%; right: auto; width: min(64em, 92vw); max-height: 92vh; transform: translate(-50%, -46%) scale(.96); opacity: 0; transition: transform .22s ease, opacity .22s ease; border-radius: 1.4em; padding: 1.3em 1.5em 1.2em; display: grid; grid-template-columns: 19em 1fr; column-gap: 1.4em; align-content: start; }
+html .sumov.on .sumsh.wide.wide { transform: translate(-50%, -50%); opacity: 1; }
+.sumsh.wide .sumgrab { display: none; }
+.sumsh.wide > * { grid-column: 2; }
+.sumsh.wide .sumsim { grid-column: 1; grid-row: 1 / span 7; height: auto; aspect-ratio: 16 / 10; align-self: start; border-radius: .9em; }
+.sumsh.wide .sumk { font-size: .72em; margin-top: 0; letter-spacing: .08em; }
+.sumsh.wide .sumt { font-size: 1.3em; line-height: 1.3; margin: .2em 2em .35em 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sumsh.wide .suml { font-size: .95em; line-height: 1.45; max-height: 4.4em; overflow: hidden; }
+.sumsh.wide .sumli { padding-left: 1em; }
+.sumsh.wide .sumli.none { padding-left: 0; color: #9aa0ad; }
+.sumsh.wide .summ { font-size: .8em; margin: .5em 0 .3em; }
+.sumsh.wide .summood { margin: .2em 0 0; gap: .4em; }
+.sumsh.wide .summood .chip, .sumsh.wide .summoodk { font-size: .8em; }
+.sumsh.wide .summood .chip { padding: .15em .7em; }
+.sumsh.wide .sumbt { margin-top: .8em; gap: .55em; }
+.sumsh.wide .sumb { height: 2.5em; border-radius: 1.25em; font-size: .9em; flex: 1; padding: 0 .9em; white-space: nowrap; }
+.sumsh.wide .sumb.y { flex: 1.3; }
+.sumsh.wide .sumsimw { grid-column: 1 / -1; }
+.sumsh.wide .sumsimw .sumsimh { font-size: .85em; margin: 1em 0 .5em; }
+.sumsh.wide .sumsimr { display: grid; grid-template-columns: repeat(5, 1fr); gap: .7em; overflow: visible; }
+.sumsh.wide .sumsc { width: auto; flex: none; }
+.sumsh.wide .sumsci { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: .6em; }
+.sumsh.wide .sumsct { font-size: .72em; line-height: 1.3; max-height: 2.6em; overflow: hidden; margin-top: .3em; }
+.sumx { position: absolute; top: .8em; right: .9em; width: 2em; height: 2em; border-radius: 50%; background: #2A3040; display: flex; align-items: center; justify-content: center; font-size: .95em; cursor: pointer; color: #cfd3db; }
+.sumov.on:has(.sumsh.wide) { background: rgba(0,0,0,.72); }

@@ -3098,9 +3098,17 @@
     if (shareInfo(item)) r2.appendChild(btn('', '↗ Chia sẻ', function () { shareFilm(item); }));   // 2.41
     if (card && card._del) r2.appendChild(btn('', '✕ Xóa khỏi hàng', function () { close(); card._del(); }));
     if (r2.children.length) sh.appendChild(r2);
+    // 2.51.7: màn hình ngang lớn (máy tính, Tesla): khung giữa, ảnh bên trái, nút 1 hàng, vừa 1 màn hình
+    var wide = (w.innerWidth || 0) >= 900 && w.innerWidth > (w.innerHeight || 0);
+    if (wide) {
+      sh.classList.add('wide');
+      while (r2.firstChild) r1.appendChild(r2.firstChild);
+      if (r2.parentNode) r2.parentNode.removeChild(r2);
+      var bx = el('div', 'sumx', '✕'); bx.onclick = function (e) { e.stopPropagation(); close(); }; sh.appendChild(bx);
+    }
     // 2.40: Phim tương tự
     var simw = el('div', 'sumsimw'); sh.appendChild(simw);
-    if (Api.similar) Api.similar(item, 6).then(function (l) {
+    if (Api.similar) Api.similar(item, wide ? 5 : 6).then(function (l) {
       if (!l.length) return;
       simw.appendChild(el('div', 'sumsimh', 'Phim tương tự'));
       var tr = el('div', 'sumsimr');
@@ -3119,7 +3127,7 @@
     sh.addEventListener('touchstart', function (e) { if (sh.scrollTop > 0) return; drag = true; y0 = e.touches[0].clientY; dy = 0; sh.style.transition = 'none'; }, { passive: true });
     sh.addEventListener('touchmove', function (e) { if (!drag) return; dy = Math.max(0, e.touches[0].clientY - y0); sh.style.transform = 'translateY(' + dy + 'px)'; }, { passive: true });
     sh.addEventListener('touchend', function () { if (!drag) return; drag = false; sh.style.transition = ''; if (dy > 90) close(); else sh.style.transform = ''; });
-    (d.getElementById('app') || d.body).appendChild(o);
+    (wide ? d.body : (d.getElementById('app') || d.body)).appendChild(o);
     setTimeout(function () { o.classList.add('on'); }, 20);
   }
 
